@@ -1,0 +1,7 @@
+.DS_Store
+.env*
+*.sqlite*
+*.xlsx
+*.csv
+*.json
+node_modules/

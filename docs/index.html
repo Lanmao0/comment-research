@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123e38">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<title>视频评论研究台 · 浏览器版</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script src="./research.js" defer></script>
+<script src="./report.js" defer></script>
+<script src="./app.js" defer></script>
+</head>
+<body>
+<header><div class="width row">
+  <h1><svg aria-hidden="true" viewBox="0 0 32 32"><path d="M6 2h20a4 4 0 0 1 4 4v15a4 4 0 0 1-4 4H14l-8 5v-5a4 4 0 0 1-4-4V6a4 4 0 0 1 4-4" fill="#d8f4d8"/><path d="M10 18v-5m6 5V8m6 10v-7" stroke="#164a3c" stroke-width="3" stroke-linecap="round"/></svg>视频评论研究台</h1>
+  <button class="share" data-open="sharing"><svg aria-hidden="true" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M2 2h6v6H2zM12 2h6v6h-6zM2 12h6v6H2zM12 11v4h3v3m3-7v3m-6 3v2m5-1h2"/></svg>分享</button>
+</div></header>
+<main class="width">
+<noscript>请在启用 JavaScript 的浏览器中打开研究台。</noscript>
+<div id="notice" role="status"></div>
+<section class="heading">
+  <div class="label">研究选题 <button class="text" data-open="settings">编辑选题</button></div>
+  <div class="row wrap"><h2 id="topic"></h2><div class="actions"><button class="primary" data-open="intake">＋ 添加评论</button><button id="export" data-open="downloads">导出表格</button></div></div>
+</section>
+<div id="mode" class="row"><span id="modeText"></span><button id="switch" class="text"></button></div>
+<div class="row filters">
+  <select id="platform" aria-label="平台"></select><select id="source" aria-label="视频"></select>
+  <span class="sub" id="scope"></span>
+</div>
+<div id="empty" class="panel" hidden>
+<h3>开始分析第一组评论</h3><p>粘贴评论或导入 CSV、TSV、JSON 文件。视频链接用于记录来源，扫码版不能直接抓取平台评论。</p>
+<button data-open="intake" class="primary">添加评论</button>
+</div>
+<section id="report">
+  <div class="metrics" id="metrics"></div>
+  <p id="note"></p>
+  <div class="pair">
+    <article class="panel"><h3>选题相关性</h3><p class="sub">占所选全部评论的比例，点条形查看原文</p><div class="bars" id="rel"></div></article>
+    <article class="panel"><h3>文化折扣的可观察线索</h3><p class="sub">仅统计核心评论，询问含义单独列出</p><div class="bars" id="levels"></div></article>
+  </div>
+  <article class="panel">
+    <div class="row"><h3>文化维度对照</h3><button class="text" id="compare">按平台对照</button></div>
+    <p id="dimensionNote" class="sub"></p>
+    <div class="scroll"><table aria-label="统计对照"><thead id="sumHead"></thead><tbody id="sumBody"></tbody></table></div>
+  </article>
+  <article class="panel" id="details">
+    <div class="row"><h3>评论样本 <span id="hits"></span></h3><button id="clear" class="danger" data-open="deletion">清除数据</button></div>
+    <div class="row search"><select id="category" aria-label="筛选分类"></select><input id="search" type="search" placeholder="搜索原文或译文" aria-label="搜索原文或译文"></div>
+    <div id="comments"></div>
+    <div class="row pager"><button id="prev">上一页</button><span id="counter"></span><button id="next">下一页</button></div>
+  </article>
+</section>
+<details class="panel info">
+  <summary>方法、隐私与网页版限制</summary>
+  <p>浏览器版用中英文关键词和句式做初筛。优先使用导入的中文译文，中文原文直接编码，未译英文标明按原文初筛。其他无法识别的外语单列待译。支持端侧翻译的浏览器可在添加时选择翻译语言。表情、单独催更等无效评论只做标记，便于追溯。</p>
+  <p>同时命中文化对象和理解、释义、兴趣或适应表达的评论归为核心。补充关键词可扩大对象范围，研究题目用于标注报告。语境、讽刺和否定句可能误判，请核验原文。<a href="https://doi.org/10.1177/016344388010004006" target="_blank" rel="noopener noreferrer">文化折扣研究</a>关注作品跨文化传播时的吸引力变化。这里用明确受阻或因障碍弃看的评论占核心评论的比例描述困难，不能推算实际市场损失。兴趣按评论条数计，无法据此计算独立人数或判断观众国籍。平台分类仅标示来源。</p>
+  <p>本页不上传评论，数据保存在当前浏览器，未跨设备同步。共用设备请及时导出并清理。隐私窗口、微信内置浏览器及清理缓存可能导致记录丢失。二维码只分享应用入口。网页版不含电脑端的登录采集窗、NLLB 翻译模型或语义向量，结果应分版本报告。</p>
+</details>
+<footer>视频评论研究台 · 浏览器版 1.0 <span>数据保存在当前浏览器</span></footer>
+</main>
+<dialog id="intake" aria-labelledby="addTitle">
+<div class="row"><h3 id="addTitle">添加评论</h3><button data-close>取消</button></div>
+<div class="tabs"><button id="pasteTab" class="active">直接粘贴</button><button id="fileTab">导入文件</button></div>
+<form id="addForm">
+<div id="pasted"><label>评论正文 · 每行一条<textarea id="lines" rows="5" placeholder="在这里粘贴评论，每条占一行。&#10;也可用制表符分隔原文和中文译文。"></textarea></label></div>
+<div id="upload" hidden>
+<label>选择 CSV、TSV 或 JSON 文件<input type="file" id="file" accept=".csv,.tsv,.json,text/csv,text/tab-separated-values,application/json"></label>
+<p class="sub">表格需要「评论原文」或 text 列，可带中文译文、平台和视频标题。支持电脑版 JSON 备份。每次最多 5 MB、1 万条。</p>
+<button type="button" id="template" class="text">下载空白 CSV 模板</button>
+</div>
+<label>视频链接或分享文字（可选）<input id="url" maxlength="2048" placeholder="粘贴链接可识别平台"></label>
+<p class="sub">链接只记录来源。请从视频页面复制评论或导入已获授权的评论文件。</p>
+<div class="formpair">
+<label>平台<select id="network"></select></label><label>视频标题（可选）<input maxlength="120" id="title" placeholder="如《持械入宋》第 1 集"></label>
+</div>
+<label>外语评论的处理方式<select id="translate"><option value="">用随表译文，缺译时按原文初筛</option></select></label>
+<p id="translateNote" class="sub"></p>
+<p class="message" role="status"></p>
+<button id="analyze" class="primary full" type="submit">添加并分析</button>
+</form>
+</dialog>
+<dialog id="settings" aria-labelledby="settingsTitle">
+<div class="row"><h3 id="settingsTitle">编辑选题</h3><button data-close>取消</button></div>
+<form id="profile">
+<label>研究题目<input id="thesis" maxlength="100" required></label>
+<label>补充文化关键词<textarea id="terms" rows="3" maxlength="420" placeholder="如 靖康之变、汴京、弼马温"></textarea></label>
+<p class="sub">题目用于报告标题。以顿号或逗号分隔关键词，保存后按文化维度和补充词重新筛选。</p>
+<button class="primary full">保存并分析</button>
+</form></dialog>
+<dialog id="downloads" aria-labelledby="exportTitle">
+<div class="row"><h3 id="exportTitle">导出研究数据</h3><button data-close>关闭</button></div>
+<p id="exportNote"></p>
+<button id="xlsx" class="primary full">下载 Excel 分析表</button>
+<button id="csv" class="full">下载评论明细 CSV</button>
+<button id="json" class="full">备份全部真实评论 JSON</button>
+<p class="message" role="status"></p>
+</dialog>
+<dialog id="deletion" aria-labelledby="deleteTitle">
+<div class="row"><h3 id="deleteTitle">清除数据</h3><button data-close>取消</button></div>
+<label>选择视频<select id="pick"></select></label><p id="plan"></p>
+<button id="saveFirst" class="text">先备份全部真实评论</button>
+<p class="message" role="status"></p><button id="confirm" class="danger full">确认清除</button>
+</dialog>
+<dialog id="sharing" aria-labelledby="shareTitle">
+<div class="row"><h3 id="shareTitle">扫码打开研究台</h3><button data-close>关闭</button></div>
+<img src="./qr.png" id="qr" alt="视频评论研究台扫码入口" width="240" height="240">
+<p>朋友扫码可直接使用。分享的链接不含你的评论、设置或研究结果。</p>
+<button class="primary full" id="copy">复制网页链接</button>
+<a class="full" href="./qr.png" download="视频评论研究台-二维码.png">保存二维码</a>
+<p class="message" role="status"></p>
+</dialog>
+</body>
+</html>
