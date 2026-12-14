@@ -114,7 +114,9 @@ function normalizeRow(raw,base){
   const platform=(ref.platform||get("platform","平台","来源平台")||base.platform||"其他").slice(0,40);
   if(platform==="演示")return null;
   const zh=get("zh","provided_zh","中文译文","中文翻译","中文文本","translation_zh");
-  return {text,comment_level:get("comment_level","level","评论层级"),collected_at:get("collected_at","采集时间UTC"),zh:zh===text?"":zh,mt:raw.mt===true,platform,video_url:ref.url||"",
+  const manual=raw.manual&&typeof raw.manual==="object"?Object.fromEntries(Object.entries(raw.manual)
+    .filter(([k,v])=>["decision","study","updated","title","coder","memo","quote","object","code","channel","interest","theme","context","negative"].includes(k)&&(typeof v==="string"||k==="negative"&&typeof v==="boolean"))):null;
+  return {text,manual,comment_level:get("comment_level","level","评论层级"),collected_at:get("collected_at","采集时间UTC"),zh:zh===text?"":zh,mt:raw.mt===true,platform,video_url:ref.url||"",
     video_title:(get("video_title","title","视频标题","视频名称")||base.title||"").slice(0,180),
     video_id:get("video_id","视频ID","视频编号").slice(0,100),comment_id:get("comment_id","评论ID","commentId").slice(0,120)};
 }

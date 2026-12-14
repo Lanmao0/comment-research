@@ -1,0 +1,57 @@
+#methods{--m-ink:#143e36;--m-accent:#17664f;--m-line:#d6e3da;background:#fff;border:1px solid var(--m-line);border-radius:14px;padding:20px;color:#203a33;min-width:0;overflow-wrap:anywhere}
+#methods :is(p,h2,h3,blockquote){margin:0}
+#methods h2{color:var(--m-ink);font-size:1.24rem;letter-spacing:0;font-weight:650;line-height:1.55}
+#methods h3{font-size:1.07rem}
+#methods .m-intro{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#methods button{line-height:1.45;font-family:inherit;font-size:.9rem;font-weight:580;color:var(--m-accent);border:1px solid #cbdcd2;background:white;border-radius:9px;padding:8px 12px;min-height:36px;cursor:pointer}
+#methods button:disabled{opacity:.45;cursor:default}
+#methods button:hover:not(:disabled){background:#f0f7f3}
+#methods .m-kicker{color:#48665f;font-size:.81rem;letter-spacing:.04em}
+#methods .m-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0 10px}
+#methods .m-tabs button{white-space:normal;display:grid;text-align:left;align-content:start;justify-content:start;gap:4px;padding:14px;line-height:1.55;color:#23403a;font-size:.9rem;font-weight:400}
+#methods .m-tabs b{font-size:1rem}
+#methods .m-tabs small{font-size:.83rem;color:#4b675d;font-variant-numeric:tabular-nums}
+#methods .m-tabs [aria-pressed=true],#methods .m-tabs button:hover{background:#edf6f0;border-color:#398467}
+#methods .m-tabs [aria-pressed=true] b{color:#11523d}
+#methods .m-sub{font-size:.85rem;color:#53675e;line-height:1.65}
+#methods :is(#m-guide,#m-work){border-top:1px solid var(--m-line);padding-top:17px;margin-top:14px;line-height:1.75;font-size:.94rem}
+#methods :is(#m-guide,#m-work) p{margin:8px 0}
+#methods #m-guide h3{margin-top:8px}
+#methods .m-book{display:grid;grid-template-columns:minmax(80px,140px) 1fr;font-size:.9rem}
+#methods .m-book>*{padding:8px 5px;border-top:1px solid var(--m-line)}
+#methods .m-example{padding:12px 15px;border-left:3px solid #af733c;background:#fcf5e8}
+#methods #m-description{user-select:all}
+#methods #m-filters{display:grid;grid-template-columns:150px minmax(170px,1fr) minmax(190px,2fr);gap:8px;margin:14px 0}
+#methods :is(input:not([type=checkbox]),select,textarea){width:100%;display:block;max-width:100%;min-width:0;border:1px solid #cbdad2;border-radius:7px;padding:8px 10px;font:inherit;color:#163930;background:white;text-overflow:ellipsis}
+#methods .m-item{padding:13px 0;border-top:1px solid var(--m-line)}
+#methods .m-item strong{font-size:.9rem;color:#21634e}
+#methods .m-raw{white-space:pre-wrap}
+#methods #m-editor{color:inherit;max-height:90vh;max-height:90dvh;width:min(600px,calc(100% - 22px));overscroll-behavior:contain}
+#methods blockquote{background:#eef5f0;padding:13px;margin:10px 0;max-height:145px;overflow:auto;white-space:pre-wrap;user-select:text}
+#methods #m-editor label{display:block;margin:10px 0 5px;font-size:.9rem}
+#methods #m-editor label :is(input:not([type=checkbox]),textarea,select){margin-top:5px;font-weight:400}
+#methods .m-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+#methods #m-editor .m-check{display:flex;gap:8px;align-items:center}
+#methods .m-check input{width:16px;height:16px;margin:0}
+#methods #m-error{color:#94362d;margin:10px 0}
+#methods .m-primary,#methods .m-primary:hover:not(:disabled){color:white;background:#16604c}
+#methods #m-remove{color:#963e2a}
+#methods [hidden],#automatic-results[hidden]{display:none!important}
+#study #automatic-results{display:contents}
+#methods+#automatic-results #report{margin-top:16px}
+@media(max-width:720px){
+ #methods{padding:14px}
+ #methods .m-tabs{grid-template-columns:1fr;gap:8px}
+ #methods .m-tabs button{padding:10px 12px}
+ #methods #m-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #methods #m-find{grid-column:1/-1}
+ #methods .m-fields{grid-template-columns:1fr}
+ #methods .m-book{grid-template-columns:84px minmax(0,1fr)}
+ #methods input,#methods textarea,#methods select{font-size:16px!important}
+}
+
+#methods #m-compare{padding:12px 16px;background:#f4f7f3;border-radius:10px;margin:12px 0}
+#methods #m-object-select{margin:8px 0;max-width:380px}
+#methods .m-contrasts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#methods .m-contrasts>div{border:1px solid var(--m-line);background:white;border-radius:10px;padding:12px}
+@media(max-width:680px){#methods .m-contrasts{grid-template-columns:1fr}}

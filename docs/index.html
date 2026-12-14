@@ -9,8 +9,10 @@
 <title>视频评论研究台 · 浏览器版</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./methods.css">
 <script src="./research.js" defer></script>
 <script src="./report.js" defer></script>
+<script src="./methods.js" defer></script>
 <script src="./app.js" defer></script>
 <script src="./capture.js" defer></script>
 </head>
@@ -21,7 +23,12 @@
 </div></header>
 <main class="width">
 <noscript>请在启用 JavaScript 的浏览器中打开研究台。</noscript>
+<nav id="research-nav" aria-label="研究工作区"><a href="#collect">采集评论</a><button data-research-mode="quant">内容分析与统计</button><button data-research-mode="qual">质性编码</button></nav>
 <div id="notice" role="status"></div>
+<section class="heading">
+  <div class="label">研究选题 <button class="text" data-open="settings">编辑选题</button></div>
+  <div class="row wrap"><h2 id="topic"></h2><div class="actions"><button data-open="intake">导入已有数据</button><button id="export" class="primary" data-open="downloads">导出表格</button></div></div>
+</section>
 <section class="panel collect" id="collect">
   <div class="row wrap"><h2>从视频链接采集评论</h2><span class="badge" id="helper-status">电脑浏览器 · 需安装助手</span></div>
   <p class="sub">抖音、哔哩哔哩、小红书、快手、TikTok、YouTube</p>
@@ -43,10 +50,6 @@
   </details>
   <div class="capture-links"><a href="./comment-reader.zip" download>下载电脑采集助手</a><button id="copy-link" class="text">复制研究台网址</button></div>
 </section>
-<section class="heading">
-  <div class="label">研究选题 <button class="text" data-open="settings">编辑选题</button></div>
-  <div class="row wrap"><h2 id="topic"></h2><div class="actions"><button data-open="intake">导入已有数据</button><button id="export" class="primary" data-open="downloads">导出表格</button></div></div>
-</section>
 <div id="mode" class="row"><span id="modeText"></span><button id="switch" class="text"></button></div>
 <div class="row filters">
   <select id="platform" aria-label="平台"></select><select id="source" aria-label="视频"></select>
@@ -56,7 +59,10 @@
 <h3>开始分析第一组评论</h3><p>在上方粘贴视频链接，点击「打开并采集」。需要时在视频页完成平台登录或点开评论区，助手会自动读取并返回。</p>
 <button id="back-link" class="primary">去粘贴视频链接</button>
 </div>
+<section id="methods" aria-label="研究方法"></section>
+<div id="automatic-results">
 <section id="report">
+  <h3 class="auto-heading">方法一 · 机器辅助初筛与描述统计</h3>
   <div class="metrics" id="metrics"></div>
   <p id="note"></p>
   <div class="pair">
@@ -75,13 +81,14 @@
     <div class="row pager"><button id="prev">上一页</button><span id="counter"></span><button id="next">下一页</button></div>
   </article>
 </section>
+</div>
 <details class="panel info">
   <summary>方法、隐私与网页版限制</summary>
   <p>浏览器版用中英文关键词和句式做初筛。优先使用导入的中文译文，中文原文直接编码，未译英文标明按原文初筛。其他无法识别的外语单列待译。支持端侧翻译的浏览器可在添加时选择翻译语言。表情、单独催更等无效评论只做标记，便于追溯。</p>
   <p>同时命中文化对象和理解、释义、兴趣或适应表达的评论归为核心。补充关键词可扩大对象范围，研究题目用于标注报告。语境、讽刺和否定句可能误判，请核验原文。<a href="https://doi.org/10.1177/016344388010004006" target="_blank" rel="noopener noreferrer">文化折扣研究</a>关注作品跨文化传播时的吸引力变化。这里用明确受阻或因障碍弃看的评论占核心评论的比例描述困难，不能推算实际市场损失。兴趣按评论条数计，无法据此计算独立人数或判断观众国籍。平台分类仅标示来源。</p>
   <p>本页不上传评论，数据保存在当前浏览器，未跨设备同步。共用设备请及时导出并清理。隐私窗口、微信内置浏览器及清理缓存可能导致记录丢失。二维码只分享应用入口。电脑采集助手会打开视频并滚动读取已加载的主评论及已展开的回复。评论 ID 缺失时按原文、层级和同文出现次序近似去重，可能漏计。样本受排序、登录、平台改版和加载范围影响，不能视为全量。网页版不含 NLLB 或语义向量，结果应分版本报告。</p>
 </details>
-<footer>视频评论研究台 · 浏览器版 1.1 <span>数据保存在当前浏览器</span></footer>
+<footer>视频评论研究台 · 浏览器版 1.2 <span>数据保存在当前浏览器</span></footer>
 </main>
 <dialog id="intake" aria-labelledby="addTitle">
 <div class="row"><h3 id="addTitle">导入已有数据</h3><button data-close>取消</button></div>
@@ -115,7 +122,7 @@
 <dialog id="downloads" aria-labelledby="exportTitle">
 <div class="row"><h3 id="exportTitle">导出研究数据</h3><button data-close>关闭</button></div>
 <p id="exportNote"></p>
-<button id="xlsx" class="primary full">下载 Excel 分析表</button>
+<button id="xlsx" class="primary full">下载 Excel 分析表与人工编码</button>
 <button id="csv" class="full">下载评论明细 CSV</button>
 <button id="json" class="full">备份全部真实评论 JSON</button>
 <p class="message" role="status"></p>

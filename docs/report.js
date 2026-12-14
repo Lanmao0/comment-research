@@ -48,10 +48,13 @@ function archive(files){
 function xlsxDownload(rows,profile){
   const m=metrics(rows),pending=rows.filter(r=>r.category===labels[4]).length;
   const sheets=[
-    ["研究概览",[["统计项","结果"],["题目",profile.title],["补充关键词",profile.terms],["版本","浏览器版 1.1 · 规则初筛"],["样本范围","导出时所选的平台与视频，含未译和无效评论"],["总数",m.n],["核心评论",m.k],["待译",pending],["受阻评论",m.b],["明确受阻率",ratio(m.b,m.k)],["兴趣评论",m.i],["兴趣表达率",ratio(m.i,m.k)],["受阻且有兴趣",m.both],["统计口径","受阻和兴趣均以核心评论为分母。按评论计数，不能推断独立人数。"],["说明","文化维度可以重复。缺分母显示横线。自动编码需结合原文复核。"]],[23,75]],
+    ["研究概览",[["统计项","结果"],["题目",profile.title],["补充关键词",profile.terms],["版本","浏览器版 1.2 · 规则初筛"],["样本范围","导出时所选的平台与视频，含未译和无效评论"],["总数",m.n],["核心评论",m.k],["待译",pending],["受阻评论",m.b],["明确受阻率",ratio(m.b,m.k)],["兴趣评论",m.i],["兴趣表达率",ratio(m.i,m.k)],["受阻且有兴趣",m.both],["统计口径","受阻和兴趣均以核心评论为分母。按评论计数，不能推断独立人数。"],["说明","文化维度可以重复。缺分母显示横线。自动编码需结合原文复核。"]],[23,75]],
     ["文化维度",comparison(rows,false),[22,14,14,14,14,14,14]],
     ["平台对照",comparison(rows,true),[22,14,14,14,14,14,14]],
-    ["逐条编码",detailTable(rows),[14,25,28,25,25,48,46,17,15,30,26,18,15,19,14,30]]
+    ["逐条编码",detailTable(rows),[14,25,28,25,25,48,46,17,15,30,26,18,15,19,14,30]],
+    ["人工编码",CommentMethods.sheet(),[14,24,22,24,12,46,42,16,12,14,42,21,19,20,20,36,35,12,48,18,28,42]],
+    ["编码手册",CommentMethods.book(),[24,85]],
+    ["研究记录",[["研究方法","记录"],["当前进度",CommentMethods.description()],["方法文献","Hsieh & Shannon (2005) · doi:10.1177/1049732305276687"],["信度报告","Lombard et al. (2002) · doi:10.1111/j.1468-2958.2002.tb00826.x"]],[22,90]]
   ];
   const xml=x=>String(x??"").replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
   const ns="http://schemas.openxmlformats.org/spreadsheetml/2006/main", rel="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -72,7 +75,7 @@ function xlsxDownload(rows,profile){
     names.push('<sheet name="'+name+'" sheetId="'+id+'" r:id="rId'+id+'"/>');
     links.push(relationship(path,"worksheet",id));
     const cols=widths.map((w,c)=>'<col min="'+(c+1)+'" max="'+(c+1)+'" width="'+w+'" customWidth="1"/>').join("");
-    const lines=table.map((row,j)=>'<row r="'+(j+1)+'" ht="'+(j===0?28:i===3?55:i===0?35:24)+'" customHeight="1">'+row.map((s,c)=>{
+    const lines=table.map((row,j)=>'<row r="'+(j+1)+'" ht="'+(j===0?28:i===6?130:i===4?88:i===3?55:i===0||i===5?40:24)+'" customHeight="1">'+row.map((s,c)=>{
       const ref=String.fromCharCode(65+c)+(j+1);
       return '<c r="'+ref+'" s="'+(j?0:1)+'" '+(typeof s==="number"?'t="n"><v>'+s+'</v>':'t="inlineStr"><is><t xml:space="preserve">'+xml(s)+'</t></is>')+'</c>';
     }).join("")+'</row>').join("");

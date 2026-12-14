@@ -144,3 +144,11 @@ footer{gap:5px}
  #video-input{grid-column:1/-1}
  #setup code{font-size:.9rem}
 }
+
+#research-nav{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:14px 0}
+#research-nav>*{font-size:.93rem;font-weight:600;color:#174f41;background:none;border:none;padding:3px 0;text-decoration:none;min-height:32px}
+#research-nav>*:hover{text-decoration:underline}
+#collect{margin-top:8px}
+#methods{scroll-margin-top:14px}
+.auto-heading{margin:18px 0 12px;color:#274d44}
+#empty{margin-bottom:14px}

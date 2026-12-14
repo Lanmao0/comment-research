@@ -55,7 +55,17 @@ function render(){
   options($("source"),[...sources],"全部视频");
   const terms=db.profile.terms.toLowerCase().split(/[、,，；;\n]/).map(s=>s.trim()).filter(Boolean);
   const selected=filtered.filter(r=>!$("source").value||srcKey(r)===$("source").value);
-  pool=selected.map(r=>classify(r,terms));
+  pool=selected.map(r=>({...classify(r,terms),_raw:r}));
+  CommentMethods.update({rows:pool,demo,desktop:false,title:db.profile.title,
+    setting:JSON.stringify([db.profile.title,db.profile.terms]),
+    scope:[$("platform").selectedOptions[0].text,$("source").selectedOptions[0].text].join(" · "),
+    saveWeb:(item,manual)=>{
+      const idx=db.rows.indexOf(item._raw);
+      if(idx<0)throw Error("原评论已变更，请重新打开。");
+      const next=db.rows.slice();next[idx]={...next[idx],manual};
+      write({rows:next});render();
+    }
+  });
   $("scope").textContent=(pool.length?new Set(pool.map(srcKey)).size:0)+" 个来源 · "+pool.length+" 条评论";
   $("empty").hidden=!!pool.length;$("report").hidden=!pool.length;
   const m=metrics(pool);
