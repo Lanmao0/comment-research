@@ -4,6 +4,12 @@
 
 <img src="./docs/qr.png" width="230" alt="扫码打开视频评论研究台">
 
+## 电脑用户从这里开始
+
+[打开电脑使用入口](https://lanmao0.github.io/comment-research/#start)　·　[下载包含解压版助手的电脑使用包](https://github.com/Lanmao0/comment-research/releases/download/v2.0.0/comment-research-pc.zip)　·　[进入扎根编码与 NVivo](https://lanmao0.github.io/comment-research/#grounded)
+
+Windows 和 macOS 可在 Chrome 或 Edge 上使用。无需 GitHub 账号，无需安装 Python。使用包里有安装说明和浏览器扩展，研究台通过网页联网运行。请用浏览器打开上述入口。只分析已有文件时可跳过扩展安装。每人单独保存评论和编码，请及时备份。
+
 ## 研究问题与操作方法
 
 **方法一 · 定量内容分析（初筛）**　以单条主评论或回复为统计单位，查看文化对象、求释、明确受阻及兴趣表达的分布。机器标注仅用于筛查和描述。计算受阻率、兴趣率时以核心评论为分母，报告样本规模和规则，不能把评论频次解释为自然人比例或市场损失。

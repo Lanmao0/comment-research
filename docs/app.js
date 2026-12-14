@@ -153,10 +153,16 @@ for(const btn of document.querySelectorAll("[data-open]"))btn.onclick=()=>{
   }
   $(id).showModal();
 };
-$("copy").onclick=async()=>{
-  try{await navigator.clipboard.writeText(shareURL);message("sharing","网页链接已复制。");}
-  catch{message("sharing",shareURL);}
-};
+const pcURL=shareURL+"#start";
+const invitation=["视频评论研究台 · 电脑使用入口",pcURL,
+  "用 Chrome 或 Edge 打开，无需注册。首次采集按页面提示安装助手，刷新后粘贴视频链接，点「打开并采集」。",
+  "已有评论文件可以直接导入。点「扎根编码与 NVivo」查看候选编码和导出工程。数据保存在自己的浏览器，请及时备份。"].join("\n");
+for(const [id,content] of [["copy",shareURL],["copy-pc",pcURL],["copy-invite",invitation]]){
+  $(id).onclick=async()=>{
+    try{await navigator.clipboard.writeText(content);message("sharing","已复制，可以直接发给朋友。");}
+    catch{message("sharing",content);window.getSelection().selectAllChildren($("sharing").querySelector(".message"));}
+  };
+}
 $("profile").onsubmit=e=>{
   e.preventDefault();
   try{

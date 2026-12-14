@@ -5,3 +5,4 @@
 *.csv
 *.json
 node_modules/
+/comment-research-pc.zip

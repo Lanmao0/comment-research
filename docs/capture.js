@@ -69,6 +69,26 @@
   $("copy-link").onclick=async()=>{
     try{await navigator.clipboard.writeText(shareURL);tell("研究台网址已复制，可发到电脑上打开。");}catch{tell(shareURL);}
   };
+  function startGuide(){
+    if(location.hash!=="#start")return;
+    if(go.dataset.helper!=="ready")$("setup").open=true;
+    $("collect").scrollIntoView({block:"start"});
+  }
+  window.addEventListener("hashchange",startGuide);
+  window.addEventListener("load",startGuide,{once:true});
+  for(const b of document.querySelectorAll("[data-address]")){
+    b.onclick=async()=>{
+      const addr=b.dataset.address,msg=$("address-status");
+      try{await navigator.clipboard.writeText(addr);msg.textContent="已复制 "+addr+"，请在新标签页的地址栏粘贴。";}
+      catch{msg.textContent=addr;window.getSelection().selectAllChildren(msg);}
+    };
+  }
+  $("check-reader").onclick=()=>{
+    if(go.dataset.helper==="ready"){connected();field.focus();return;}
+    if(!stop.hidden||document.querySelector("dialog[open]"))return;
+    if(!location.hash)history.replaceState(null,"","#start");
+    location.reload();
+  };
   if(go.dataset.helper==="ready")connected();
   else if(phone){$("helper-status").textContent="自动采集请用电脑";tell("点「复制研究台网址」发给电脑。在 Chrome 或 Edge 中装好采集助手后，粘贴视频链接即可。");}
 })();

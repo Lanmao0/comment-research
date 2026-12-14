@@ -42,12 +42,19 @@
   </div>
   <p id="capture-progress" role="status"></p>
   <details id="setup"><summary>首次使用 · 安装电脑采集助手</summary>
-    <p class="sub">电脑 Chrome 或 Edge 安装一次即可。手机扫码可把网址发到电脑，手机网页无法跨应用读取评论。</p>
-    <ol>
-      <li><a href="./comment-reader.zip" download>下载采集助手 ZIP</a>，解压到固定文件夹，保留解压文件。</li>
-      <li>在电脑地址栏输入 <code>chrome://extensions</code> 或 <code>edge://extensions</code>，开启「开发者模式」。</li>
-      <li>点「加载已解压的扩展程序」，选择包含 <code>manifest.json</code> 的文件夹。刷新本页，看到「采集助手已连接」即可。</li>
-    </ol>
+    <div class="pc-guide">
+      <p><strong>Windows / macOS</strong>　用电脑 Chrome 或 Edge 打开。免注册，首次链接采集需安装一次助手。只做文本编码，可直接选择上方「导入已有数据」。</p>
+      <ol>
+        <li><a href="./comment-reader.zip" download>下载采集助手 ZIP</a>，解压到固定位置。若已收到电脑使用包，直接使用里面的 <code>comment-reader</code> 文件夹。</li>
+        <li>复制对应的地址，粘贴到同一浏览器的新标签页地址栏，按回车。
+          <div class="pc-addresses"><button type="button" data-address="chrome://extensions/">复制 Chrome 地址</button><button type="button" data-address="edge://extensions/">复制 Edge 地址</button></div>
+          <span id="address-status" role="status" class="sub">Chrome 用 <code>chrome://extensions/</code>　Edge 用 <code>edge://extensions/</code></span>
+        </li>
+        <li>开启「开发者模式」，点「加载未打包的扩展程序」或「加载已解压的扩展程序」，选择含 <code>manifest.json</code> 的文件夹，之后请保留它。</li>
+        <li>回到此页，<button type="button" class="text" id="check-reader">重新检测助手</button>。看到「采集助手已连接」后，在上方粘贴视频链接并点「打开并采集」。如需登录，请在视频平台完成。</li>
+      </ol>
+      <p class="sub">初次打开显示虚构演示。采集或导入后自动切换到自己的样本。点「扎根编码与 NVivo」可比较原句、修订候选编码、导出 QDPX。数据保存在各自浏览器里，请及时备份。</p>
+    </div>
     <p class="sub">助手需要在支持的视频网站读取页面。仅点击「打开并采集」后运行，不读取浏览器凭据。请只采集有权使用的公开评论。可在扩展管理页随时停用或移除。</p>
   </details>
   <div class="capture-links"><a href="./comment-reader.zip" download>下载电脑采集助手</a><button id="copy-link" class="text">复制研究台网址</button></div>
@@ -136,12 +143,17 @@
 <p class="message" role="status"></p><button id="confirm" class="danger full">确认清除</button>
 </dialog>
 <dialog id="sharing" aria-labelledby="shareTitle">
-<div class="row"><h3 id="shareTitle">扫码打开研究台</h3><button data-close>关闭</button></div>
-<img src="./qr.png" id="qr" alt="视频评论研究台扫码入口" width="240" height="240">
-<p>电脑端首次采集请安装页面提供的助手。手机可分享网址、查看分析。二维码不包含任何评论或设置。</p>
-<button class="primary full" id="copy">复制网页链接</button>
-<a class="full" href="./qr.png" download="视频评论研究台-二维码.png">保存二维码</a>
+<div class="row"><h3 id="shareTitle">分享给朋友</h3><button data-close>关闭</button></div>
+<p>电脑用户可直接打开链接，无需 GitHub 账号。分享只包含使用入口，不包含你的评论、编码或登录信息。</p>
+<button class="primary full" id="copy-pc">复制电脑使用链接</button>
+<button class="full" id="copy-invite">复制链接和安装说明</button>
+<a class="full" href="https://github.com/Lanmao0/comment-research/releases/download/v2.0.0/comment-research-pc.zip" download>下载电脑使用包</a>
 <p class="message" role="status"></p>
+<details><summary>手机扫码和普通网页链接</summary>
+<img src="./qr.png" id="qr" alt="视频评论研究台扫码入口" width="240" height="240">
+<button class="full" id="copy">复制网页链接</button>
+<a class="full" href="./qr.png" download="视频评论研究台-二维码.png">保存二维码</a>
+</details>
 </dialog>
 </body>
 </html>
