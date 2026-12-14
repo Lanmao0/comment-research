@@ -27,7 +27,7 @@ window.CommentMethods=(()=>{
     '<p><strong>方法二</strong>　以有意义的原文片段为证据，对照片段、字幕与上下文。先用下表的初始类目，再用评论者自己的表达补充子主题。比较同一主题的相似例和反例，同时回查初筛排除的样本。每条评论记录一个主要解读，兴趣另记。归纳阶段需要研究者解释。</p>'+
     '<div class="m-book" id="m-book"></div>'+
     '<p class="m-example"><strong>虚构示例 · 《持械入宋》</strong><br>“靖康之变是什么意思？”可标为「询问含义」。如果另一条写“看完置顶解释我才明白，但我还是不认同角色的选择”，应区分事实理解与价值认同。没有上下文，不能把两个账号的发言写成一个人的转变。</p>'+
-    '<p>如报告人工编码信度，请让两名编码员依据同版手册独立编码重叠样本，按变量报告样本量、一致性指标及分歧处理。这里记录个人判读，没有自动完成独立双人编码。未开展访谈、理论抽样和饱和检验时，不宜声称已采用访谈法或完整扎根理论。</p>'+
+    '<p>如报告人工编码信度，请让两名编码员依据同版手册独立编码重叠样本，按变量报告样本量、一致性指标及分歧处理。这里记录个人判读，没有自动完成独立双人编码。方法三以连续原句为单位，支持多重编码、比较反例和理论备忘，可另存为 NVivo 交换工程。未开展访谈、理论抽样和饱和检验时，不宜声称已采用访谈法或完整扎根理论。</p>'+
     '<p class="m-sub">方法依据　<a href="https://doi.org/10.1177/1049732305276687" target="_blank" rel="noreferrer">Hsieh 与 Shannon（2005）</a>　<a href="https://doi.org/10.1111/j.1468-2958.2002.tb00826.x" target="_blank" rel="noreferrer">Lombard 等（2002）</a></p>'+
     '<h3>当前研究记录</h3><p id="m-description"></p><button id="m-copy" type="button">复制研究记录</button></div>'+
     '<section id="m-work" hidden><div class="m-intro"><h3>方法二 · 人工编码与案例比较</h3><button id="m-export" type="button">下载编码表 CSV</button></div>'+
@@ -47,6 +47,11 @@ window.CommentMethods=(()=>{
     '<label class="m-check"><input type="checkbox" id="m-negative"> 作为反例，挑战目前的解释</label></div>'+
     '<label>分析备忘或排除依据<textarea required id="m-memo" maxlength="1800" rows="3" placeholder="原话支持什么解释？还有哪种可能？若排除，说明理由。"></textarea></label>'+
     '<p role="alert" id="m-error"></p><div class="m-intro"><button type="button" id="m-remove">撤销该条编码</button><button class="m-primary" type="submit">保存编码</button></div></form></dialog>';
+  const btn=make("button","");btn.type="button";btn.id="m-ground";
+  btn.innerHTML='<b>方法三　扎根编码与 NVivo</b><span>从原句提出解释，再用反例修正</span><small>开放编码 · 主轴范畴 · 理论备忘</small>';
+  root.querySelector(".m-tabs").append(btn);
+  const space=make("section","");space.id="m-groundwork";space.hidden=true;root.append(space);
+  const field=fieldwork(space);
   for(const [name,rule] of book)get("book").append(make("strong",name),make("span",rule));
   for(const [id,values] of [["decision",decisions],["code",book.map(a=>a[0])],["channel",channels],["interest",interests]]){
     get(id).replaceChildren(new Option("请选择",""),...values.map(v=>new Option(v,v)));
@@ -73,7 +78,7 @@ window.CommentMethods=(()=>{
     }
     const now=JSON.stringify([demo,scope,setting]);
     if(now!==previous){get("filter").value="";get("find").value="";get("topic").value="";viewPage=0;}
-    previous=now;refresh();
+    previous=now;field.update(params);refresh();
   }
   function refresh(){
     const tagged=rows.filter(note),kept=rows.filter(accepted),n=rows.length,k=rows.filter(core).length;
@@ -84,11 +89,11 @@ window.CommentMethods=(()=>{
     const prefix=demo?"【虚构演示，不用于论文】":"";
     get("scan").textContent="所选 "+n+" 条　统计核心 "+k+" 条";
     get("count").textContent="已判读 "+tagged.length+" / "+n+" 条　纳入 "+kept.length+" 条";
-    get("status").textContent=prefix+(mode==="qual"?"原句 → 解读类目 → 子主题 → 比较反例。人工记录独立保存，不改动自动统计。":"下方图表用于描述统计，分类由机器辅助初筛。单条评论或回复为统计单位。点「方法二」可回看原文并独立编码。");
+    get("status").textContent=prefix+(mode==="ground"?"评论文本试编码 · 自动建议与研究者修订分列，需持续比较和补样。":mode==="qual"?"原句 → 解读类目 → 子主题 → 比较反例。人工记录独立保存，不改动自动统计。":"下方图表用于描述统计，分类由机器辅助初筛。单条评论或回复为统计单位。点「方法二」可回看原文并独立编码。");
     get("summary").textContent="人工纳入 "+kept.length+" 条，排除 "+excluded+" 条，待定 "+pending+" 条。共 "+topics.length+" 个子主题，标记反例 "+negative+" 条。";
     get("store").textContent=demo?"演示仅供练习，刷新后重置。":(desktop?"人工编码保存在当前浏览器，请单独下载 CSV 留存。原始数据库备份和自动统计 Excel 不包含这些笔记。":"人工编码保存在当前浏览器，随 Excel 和 JSON 一起导出。")+" 可按子主题查找相同和相反的解释。";
     const summary=prefix+"研究题目为《"+title+"》。当前范围为"+scope+"，共 "+n+" 条评论或回复，涉及 "+distinct(rows.map(r=>r.platform)).length+" 个平台。"+(desktop?"本机模型与规则辅助筛选，统计核心还受原始台账复核结果约束。":"浏览器使用关键词和句式辅助筛选。")+"统计核心 "+k+" 条。"+
-      (tagged.length?"定向质性内容分析已记录 "+tagged.length+" 条人工判读。"+get("summary").textContent:"尚未进行人工判读，当前仅有初筛结果。")+
+      (tagged.length?"定向质性内容分析已记录 "+tagged.length+" 条人工判读。"+get("summary").textContent:"方法二尚未进行人工判读。方法三的试编码单独导出。")+
       "评论条数不代表独立人数。正式写作需另核对剧目与版本、采样日期和规则、译文质量及编码员复核情况。";
     get("description").textContent=summary;get("copy").textContent="复制研究记录";
     get("export").disabled=!n||demo;
@@ -220,12 +225,14 @@ window.CommentMethods=(()=>{
     const nav=document.querySelector("[data-research-mode=qual]");
     if(document.getElementById("show-study")){
       nav.classList.toggle("active",value==="qual");
+      document.querySelector("[data-research-mode=ground]").classList.toggle("active",value==="ground");
       document.getElementById("show-study").classList.toggle("active",value==="quant");
     }
-    mode=value;get("work").hidden=value!=="qual";
-    for(const id of ["quant","qual"])get(id).setAttribute("aria-pressed",id===value);
-    document.getElementById("automatic-results").hidden=value==="qual";refresh();
+    mode=value;space.hidden=value!=="ground";if(!space.hidden)field.render();get("work").hidden=value!=="qual";
+    for(const id of ["quant","qual","ground"])get(id).setAttribute("aria-pressed",id===value);
+    document.getElementById("automatic-results").hidden=value!=="quant";refresh();
   }
+  btn.onclick=()=>choose("ground");btn.setAttribute("aria-pressed","false");
   get("qual").onclick=()=>choose("qual");get("quant").onclick=()=>choose("quant");
   get("quant").setAttribute("aria-pressed","true");get("qual").setAttribute("aria-pressed","false");
   function sheet(){
@@ -250,8 +257,8 @@ window.CommentMethods=(()=>{
     choose(button.dataset.researchMode);
     root.scrollIntoView({block:"start"});
   });
-  if(location.hash==="#coding"){
-    choose("qual");
+  if(["#coding","#grounded"].includes(location.hash)){
+    choose(location.hash==="#coding"?"qual":"ground");
     window.addEventListener("load",()=>root.scrollIntoView({block:"start"}),{once:true});
   }
   return {update,sheet,book:()=>[["初始类目","判定规则"],...book],description:()=>get("description").textContent};

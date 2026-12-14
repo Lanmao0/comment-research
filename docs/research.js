@@ -51,6 +51,8 @@ function classify(r,terms){
   if(!out.dimensions.length&&terms.some(k=>str.includes(k)))out.dimensions=["文化整体与其他"];
   if(!out.dimensions.length)return /传统|中华|中国|剧集|剧情|跨文化|中国风|短剧|culture|chinese|drama/i.test(str)?result(1,"提到传播背景或剧集"):result(2,"未命中文化对象");
   const understood=/终于(?:明白|懂|理解|看懂)|现在(?:我)?(?:明白|懂|理解)|看懂了|原来如此|明白了|不难理解|不再困惑|now i (?:get|understand)|finally understand/i.test(str);
+  const formIssue=/镜头|鏡頭|审美疲劳|審美疲勞|起承转合|起承轉合/.test(str)&&!/字幕|翻译|翻譯|误译|文化差异|文化差異|典故.{0,8}(?:看不懂|无法理解)/.test(str);
+  if(formIssue&&/(?:无法理解|無法理解|看不懂|看不下去)/.test(str))return result(1,"同时提及视听形式与理解困难，原因待核");
   const blocked=!understood&&/看不懂|不理解|没看懂|没明白|难以理解|无法理解|不明白|困惑|难以接受|不能接受|无法接受|翻译错|误译|字幕错|confus|(?:don.t|do not|can.t|cannot|didn.t) understand|mistranslat/i.test(str);
   const quit=blocked&&/(?:因为|所以|导致|只好|于是|\bso\b|because).{0,45}(?:弃剧|弃看|看不下去|不看了|stopped watching|gave up)|(?:弃剧|stopped watching).{0,24}(?:因为|because)/i.test(str);
   const ask=/什么意思|是什么|为什么|为何|何意|怎么理解|怎么翻译|求解释|求科普|想知道|意味着什么|what (?:does|is|was)|why (?:is|was|did|do)|can someone explain/i.test(str);
@@ -116,7 +118,7 @@ function normalizeRow(raw,base){
   const zh=get("zh","provided_zh","中文译文","中文翻译","中文文本","translation_zh");
   const manual=raw.manual&&typeof raw.manual==="object"?Object.fromEntries(Object.entries(raw.manual)
     .filter(([k,v])=>["decision","study","updated","title","coder","memo","quote","object","code","channel","interest","theme","context","negative"].includes(k)&&(typeof v==="string"||k==="negative"&&typeof v==="boolean"))):null;
-  return {text,manual,comment_level:get("comment_level","level","评论层级"),collected_at:get("collected_at","采集时间UTC"),zh:zh===text?"":zh,mt:raw.mt===true,platform,video_url:ref.url||"",
+  return {text,manual,ground:Grounded.clean(raw.ground,text),comment_level:get("comment_level","level","评论层级"),collected_at:get("collected_at","采集时间UTC"),zh:zh===text?"":zh,mt:raw.mt===true,platform,video_url:ref.url||"",
     video_title:(get("video_title","title","视频标题","视频名称")||base.title||"").slice(0,180),
     video_id:get("video_id","视频ID","视频编号").slice(0,100),comment_id:get("comment_id","评论ID","commentId").slice(0,120)};
 }

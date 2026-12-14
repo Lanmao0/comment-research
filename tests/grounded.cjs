@@ -1,0 +1,15 @@
+const assert=require("node:assert/strict"),G=require("../docs/grounded.js");
+const texts=["只剩表情","看了以后就去查宋朝历史。","这部剧的近景让我疲劳。我喜欢历史，却弃剧了。","字幕太快看不懂，但我还想了解。","😂","⌚😀\r\nNow I understand <a> & more!"];
+const records=G.analyze(texts.map(text=>({text})));
+assert.equal(records[4].g.focus,"暂排");
+assert(records[1].g.items.some(i=>i.code.includes("查史")));
+assert(records[2].g.items.some(i=>i.code.includes("疲劳")));
+assert(records[3].g.items.length>=3);
+assert.equal(G.clean(records[3].g,"another text"),null);
+const {files,qdc}=G.refi(records,"<ab&>","memo");
+assert.equal(Object.keys(files).length,8);
+assert(files["project.qde"].includes("&lt;ab&amp;&gt;"));
+assert(files["project.qde"].includes('startPosition="3"'));
+assert(qdc.includes("urn:QDA-XML:codebook:1.0"));
+assert.equal(G.audit(records).length-1,files["project.qde"].match(/<CodeRef /g).length);
+console.log("Grounded coding and REFI export OK");

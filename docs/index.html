@@ -12,6 +12,8 @@
 <link rel="stylesheet" href="./methods.css">
 <script src="./research.js" defer></script>
 <script src="./report.js" defer></script>
+<script src="./grounded.js" defer></script>
+<script src="./fieldwork.js" defer></script>
 <script src="./methods.js" defer></script>
 <script src="./app.js" defer></script>
 <script src="./capture.js" defer></script>
@@ -23,7 +25,7 @@
 </div></header>
 <main class="width">
 <noscript>请在启用 JavaScript 的浏览器中打开研究台。</noscript>
-<nav id="research-nav" aria-label="研究工作区"><a href="#collect">采集评论</a><button data-research-mode="quant">内容分析与统计</button><button data-research-mode="qual">质性编码</button></nav>
+<nav id="research-nav" aria-label="研究工作区"><a href="#collect">采集评论</a><button data-research-mode="quant">内容分析与统计</button><button data-research-mode="qual">定向质性编码</button><button type="button" data-research-mode="ground">扎根编码与 NVivo</button></nav>
 <div id="notice" role="status"></div>
 <section class="heading">
   <div class="label">研究选题 <button class="text" data-open="settings">编辑选题</button></div>
@@ -88,7 +90,7 @@
   <p>同时命中文化对象和理解、释义、兴趣或适应表达的评论归为核心。补充关键词可扩大对象范围，研究题目用于标注报告。语境、讽刺和否定句可能误判，请核验原文。<a href="https://doi.org/10.1177/016344388010004006" target="_blank" rel="noopener noreferrer">文化折扣研究</a>关注作品跨文化传播时的吸引力变化。这里用明确受阻或因障碍弃看的评论占核心评论的比例描述困难，不能推算实际市场损失。兴趣按评论条数计，无法据此计算独立人数或判断观众国籍。平台分类仅标示来源。</p>
   <p>本页不上传评论，数据保存在当前浏览器，未跨设备同步。共用设备请及时导出并清理。隐私窗口、微信内置浏览器及清理缓存可能导致记录丢失。二维码只分享应用入口。电脑采集助手会打开视频并滚动读取已加载的主评论及已展开的回复。评论 ID 缺失时按原文、层级和同文出现次序近似去重，可能漏计。样本受排序、登录、平台改版和加载范围影响，不能视为全量。网页版不含 NLLB 或语义向量，结果应分版本报告。</p>
 </details>
-<footer>视频评论研究台 · 浏览器版 1.2 <span>数据保存在当前浏览器</span></footer>
+<footer>视频评论研究台 · 浏览器版 2.0 <span>数据保存在当前浏览器</span></footer>
 </main>
 <dialog id="intake" aria-labelledby="addTitle">
 <div class="row"><h3 id="addTitle">导入已有数据</h3><button data-close>取消</button></div>

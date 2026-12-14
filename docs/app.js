@@ -59,6 +59,15 @@ function render(){
   CommentMethods.update({rows:pool,demo,desktop:false,title:db.profile.title,
     setting:JSON.stringify([db.profile.title,db.profile.terms]),
     scope:[$("platform").selectedOptions[0].text,$("source").selectedOptions[0].text].join(" · "),
+    saveGround:changes=>{
+      const positions=new Map(db.rows.map((row,i)=>[row,i])),next=db.rows.slice();
+      for(const [item,ground,translation] of changes){
+        const i=positions.get(item._raw);
+        if(i===undefined)throw Error("原评论已变更，请刷新。");
+        next[i]={...next[i],ground,zh:next[i].zh||translation||""};
+      }
+      write({rows:next});render();
+    },
     saveWeb:(item,manual)=>{
       const idx=db.rows.indexOf(item._raw);
       if(idx<0)throw Error("原评论已变更，请重新打开。");
