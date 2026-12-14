@@ -120,3 +120,27 @@ footer{gap:5px}
 }
 #plan,.message,.sub,td{overflow-wrap:anywhere}
 #plan{white-space:normal}
+.collect{margin:22px 0 8px;border-top:4px solid #246c57}
+.collect h2{font-size:1.25rem;flex:0 1 auto}
+.collect #helper-status{color:#745129;font-size:.85rem;background:#fbf0d9;padding:4px 10px;border-radius:20px}
+.collect #helper-status.ready{color:#17624c;background:#e2f2e8}
+.link-line{display:grid;grid-template-columns:minmax(0,1fr) 145px auto;gap:10px;margin:16px 0 10px}
+#capture-progress{font-size:.92rem;line-height:1.65;color:#1a604a;background:#eaf5ed;padding:9px 12px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+#capture-progress:empty{display:none}
+#capture-progress.problem{color:#8b3428;background:#fff0e6}
+#setup{font-size:.9rem}
+#setup summary{font-weight:550}
+#setup ol{padding-left:21px;margin:10px 0}
+#setup li{margin:6px 0}
+#setup p{margin-top:9px}
+.capture-links{display:flex;align-items:center;gap:15px;margin-top:5px;font-size:.87rem;font-weight:600;flex-wrap:wrap}
+.capture-links a,#setup a{color:#136149}
+#setup code{background:#eff3ef;padding:2px 4px;border-radius:4px;user-select:all}
+#capture-limit{font-size:.95rem}
+@media(max-width:700px){
+ .collect{margin-top:13px}
+ .collect .row{gap:7px}
+ .link-line{grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+ #video-input{grid-column:1/-1}
+ #setup code{font-size:.9rem}
+}

@@ -45,7 +45,7 @@ function render(){
   const demo=db.demo,all=demo?sample:db.rows;
   $("topic").textContent=db.profile.title;
   $("mode").classList.toggle("sample",demo);
-  $("modeText").textContent=demo?"演示模式 · 12 条虚构评论，仅供体验":"我的数据 · "+db.rows.length+" 条，保存在当前浏览器";
+  $("modeText").textContent=demo?"演示模式 · 12 条虚构评论，采集后自动切换":"我的数据 · "+db.rows.length+" 条，保存在当前浏览器";
   $("switch").textContent=demo?(db.rows.length?"返回我的数据":"开始使用"):"查看演示";
   $("export").disabled=demo||!all.length;
   const networks=[...new Set(all.map(r=>r.platform))];
@@ -105,7 +105,7 @@ function records(){
     if(r.zh&&r.zh!==r.text)item.append(el("p",r.text,"sub"));
     const line=el("div",null,"sub");
     line.append(el("span",r.category,r.level?"tag core":"tag"),[r.reason,r.level,r.interest?"表达兴趣":"",r.bridge].filter(Boolean).join(" · "));
-    item.append(line,el("div",srcName(r)+" · "+r.translation,"sub"));return item;
+    item.append(line,el("div",[srcName(r),r.comment_level,r.translation].filter(Boolean).join(" · "),"sub"));return item;
   }));
   if(!shown.length)$("comments").append(el("p","当前筛选没有匹配评论。","sub"));
   $("counter").textContent=(page+1)+" / "+pages;
