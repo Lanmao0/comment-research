@@ -36,9 +36,16 @@ function write(changes){
   }
   db=next;
 }
+function patchRows(changes){
+  const rows=db.rows.map(row=>changes.has(row)?{...row,...changes.get(row)}:row);
+  const original=db.rows;
+  write({rows});
+  for(const row of original)if(changes.has(row))Object.assign(row,changes.get(row));
+  db.rows=original;
+}
 function reset(){
   if(local)warn("");
-  for(const id of ["source","platform","category","search"])$(id).value="";
+  for(const id of ["source","platform","category","tr-filter","search"])$(id).value="";
   page=0;render();
 }
 function render(){
@@ -60,19 +67,18 @@ function render(){
     setting:JSON.stringify([db.profile.title,db.profile.terms]),
     scope:[$("platform").selectedOptions[0].text,$("source").selectedOptions[0].text].join(" · "),
     saveGround:changes=>{
-      const positions=new Map(db.rows.map((row,i)=>[row,i])),next=db.rows.slice();
+      const live=new Set(db.rows),updates=new Map();
       for(const [item,ground,translation] of changes){
-        const i=positions.get(item._raw);
-        if(i===undefined)throw Error("原评论已变更，请刷新。");
-        next[i]={...next[i],ground,zh:next[i].zh||translation||""};
+        const row=item._raw;
+        if(!live.has(row))throw Error("原评论已变更，请刷新。");
+        updates.set(row,{ground,zh:row.zh||translation||""});
       }
-      write({rows:next});render();
+      patchRows(updates);render();
     },
     saveWeb:(item,manual)=>{
       const idx=db.rows.indexOf(item._raw);
       if(idx<0)throw Error("原评论已变更，请重新打开。");
-      const next=db.rows.slice();next[idx]={...next[idx],manual};
-      write({rows:next});render();
+      patchRows(new Map([[item._raw,{manual}]]));render();
     }
   });
   $("scope").textContent=(pool.length?new Set(pool.map(srcKey)).size:0)+" 个来源 · "+pool.length+" 条评论";
@@ -94,13 +100,17 @@ function render(){
       const bar=el("button",null,"bar"),rail=el("i"),fill=el("b");
       fill.style.width=(total?values[j]/total*100:0)+"%";rail.append(fill);
       bar.append(el("span",name),rail,el("span",values[j]+" 条 · "+ratio(values[j],total)));
-      bar.onclick=()=>{$("category").value=name;$("search").value="";page=0;records();$("details").scrollIntoView();};
+      bar.onclick=()=>{$("category").value=name;$("search").value=$("tr-filter").value="";page=0;records();$("details").scrollIntoView();};
       return bar;
     }));
   }
   bars("rel",labels,labels.map(count),m.n);
   bars("levels",levels,levels.map(name=>m.core.filter(r=>r.level===name).length),m.k);
-  table();records();
+  const langs=new Map();
+  for(const r of pool)if(r.mt_lang)langs.set(r.mt_lang,(langs.get(r.mt_lang)||0)+1);
+  options($("tr-filter"),[...langs].sort((a,b)=>b[1]-a[1]).map(([k,n])=>[k,k+" · "+n+" 条"]),"全部语种");
+  $("tr-filter").hidden=!langs.size;
+  table();records();window.CommentTranslate?.refresh();
 }
 function table(){
   const [header,...body]=comparison(pool,platformView);
@@ -112,7 +122,7 @@ function table(){
 }
 function records(){
   const cat=$("category").value,q=$("search").value.trim().toLowerCase();
-  shown=pool.filter(r=>(!cat||r.category===cat||r.level===cat||(cat==="兴趣表达"&&r.interest))&&
+  shown=pool.filter(r=>(!$("tr-filter").value||r.mt_lang===$("tr-filter").value)&&(!cat||(cat==="外语未译"&&needsChinese(r))||r.category===cat||r.level===cat||(cat==="兴趣表达"&&r.interest))&&
     (!q||[r.text,r.zh,r.video_title].some(s=>(s||"").toLowerCase().includes(q))));
   const pages=Math.max(1,Math.ceil(shown.length/8));
   page=Math.min(page,pages-1);
@@ -124,7 +134,7 @@ function records(){
     if(r.zh&&r.zh!==r.text)item.append(el("p",r.text,"sub"));
     const line=el("div",null,"sub");
     line.append(el("span",r.category,r.level?"tag core":"tag"),[r.reason,r.level,r.interest?"表达兴趣":"",r.bridge].filter(Boolean).join(" · "));
-    item.append(line,el("div",[srcName(r),r.comment_level,r.translation].filter(Boolean).join(" · "),"sub"));return item;
+    item.append(line,el("div",[srcName(r),r.comment_level,r.mt_lang,r.translation,!r.zh&&r.mt_issue].filter(Boolean).join(" · "),"sub"));return item;
   }));
   if(!shown.length)$("comments").append(el("p","当前筛选没有匹配评论。","sub"));
   $("counter").textContent=(page+1)+" / "+pages;
@@ -137,8 +147,8 @@ $("source").onchange=()=>{page=0;render();};
 $("compare").onclick=()=>{platformView=!platformView;table();};
 $("prev").onclick=()=>{page--;records();$("details").scrollIntoView();};
 $("next").onclick=()=>{page++;records();$("details").scrollIntoView();};
-$("search").oninput=$("category").onchange=()=>{page=0;records();};
-options($("category"),[...labels,...levels,"兴趣表达"].map(t=>[t,t]),"全部分类");
+$("search").oninput=$("category").onchange=$("tr-filter").onchange=()=>{page=0;records();};
+options($("category"),[...labels,...levels,"兴趣表达","外语未译"].map(t=>[t,t]),"全部分类");
 options($("network"),platforms.map(t=>[t,t]),"自动识别");
 for(const btn of document.querySelectorAll("[data-close]"))btn.onclick=()=>btn.closest("dialog").close();
 for(const btn of document.querySelectorAll("[data-open]"))btn.onclick=()=>{
@@ -179,28 +189,6 @@ function tab(file){
 $("fileTab").onclick=()=>tab(true);$("pasteTab").onclick=()=>tab(false);
 $("url").oninput=()=>{const info=identify($("url").value);if(info.platform)$("network").value=info.platform;};
 $("template").onclick=()=>csvDownload([["平台","视频标题","视频链接","视频ID","评论ID","评论原文","中文译文"]],"评论导入模板");
-const canTranslate=typeof window.Translator?.create==="function";
-if(canTranslate){
-  for(const [lang,label] of Object.entries({en:"英语",ja:"日语",ko:"韩语",es:"西班牙语",fr:"法语",de:"德语",pt:"葡萄牙语",id:"印尼语",vi:"越南语",th:"泰语",ru:"俄语",ar:"阿拉伯语"})){
-    $("translate").add(new Option(label+" → 中文（本机）",lang));
-  }
-}
-$("translateNote").textContent=canTranslate?"单一语种可选本机翻译，首次可能下载语言包。已有译文优先，混合语种请分批导入。":"当前浏览器未提供端侧翻译。可在文件中附中文译文。未译英文按原文初筛，其他语言可能列为待译。";
-async function translate(batch,lang){
-  let engine;
-  try{
-    message("intake","正在准备本机翻译，请保持页面打开…");
-    engine=await window.Translator.create({sourceLanguage:lang,targetLanguage:"zh"});
-    for(let i=0;i<batch.length;i++){
-      const r=batch[i];
-      if(r.zh||!/\p{L}/u.test(r.text)||(han.test(r.text)&&!/[ぁ-ヿ가-힣]/.test(r.text)))continue;
-      message("intake","本机翻译 "+(i+1)+" / "+batch.length);
-      const zh=await engine.translate(r.text);
-      if(han.test(zh)){r.zh=zh;r.mt=true;}
-    }
-  }catch{throw Error("本机翻译不可用。本次未入库，可切回原文初筛后重试。");}
-  finally{engine?.destroy?.();}
-}
 $("intake").oncancel=e=>{if(busy)e.preventDefault();};
 $("addForm").onsubmit=async e=>{
   e.preventDefault();
@@ -238,11 +226,12 @@ $("addForm").onsubmit=async e=>{
       const label="导入批次 "+new Date().toLocaleString("zh-CN",{hour12:false});
       untitled.forEach(r=>r.video_title=label);
     }
-    if($("translate").value)await translate(batch,$("translate").value);
+    const translationMode=$("translate").value;
     write({rows:[...db.rows,...batch],demo:false});
     $("intake").close();$("addForm").reset();reset();
     if(local)warn("已添加 "+batch.length+" 条评论。"+(raw.length>batch.length?"已跳过空白、演示或重复编号的记录 "+(raw.length-batch.length)+" 条。":""));
     window.scrollTo(0,0);
+    window.CommentTranslate?.added(batch,translationMode);
   }catch(err){message("intake",err instanceof SyntaxError?"JSON 格式不正确，请检查文件。":err.message);}
   finally{busy=false;controls.forEach(b=>b.disabled=false);}
 };

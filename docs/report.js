@@ -13,8 +13,8 @@ function csvDownload(rows,name){
   saveFile("\ufeff"+rows.map(row=>row.map(cell).join(",")).join("\r\n"),"text/csv;charset=utf-8",name+".csv");
 }
 function detailTable(rows){
-  return [["平台","视频名称","视频链接","视频ID","评论ID","评论原文","中文译文","译文状态","选题相关性","分类依据","文化维度","理解情况","兴趣表达","适应方式","评论层级","采集时间UTC"],
-    ...rows.map(r=>[r.platform,r.video_title,r.video_url,r.video_id,r.comment_id,r.text,r.zh,r.translation,r.category,r.reason,r.dimensions.join("、"),r.level,r.level?(r.interest?"有":"未见"):"",r.bridge,r.comment_level||"",r.collected_at||""])];
+  return [["平台","视频名称","视频链接","视频ID","评论ID","评论原文","中文译文","译文状态","选题相关性","分类依据","文化维度","理解情况","兴趣表达","适应方式","评论层级","采集时间UTC","识别语种","翻译引擎","待核验原因","模型原始译文"],
+    ...rows.map(r=>[r.platform,r.video_title,r.video_url,r.video_id,r.comment_id,r.text,r.zh,r.translation,r.category,r.reason,r.dimensions.join("、"),r.level,r.level?(r.interest?"有":"未见"):"",r.bridge,r.comment_level||"",r.collected_at||"",r.mt_lang||"",r.mt_engine||"",r.zh?"":r.mt_issue||"",r.raw_mt||(r.mt?r.zh:"")])];
 }
 // Uncompressed ZIP, UTF-8 XML with explicit string cells. No formulas or external relationships.
 function archive(files){
@@ -48,10 +48,10 @@ function archive(files){
 function xlsxDownload(rows,profile){
   const m=metrics(rows),pending=rows.filter(r=>r.category===labels[4]).length;
   const sheets=[
-    ["研究概览",[["统计项","结果"],["题目",profile.title],["补充关键词",profile.terms],["版本","浏览器版 2.0 · 规则初筛"],["样本范围","导出时所选的平台与视频，含未译和无效评论"],["总数",m.n],["核心评论",m.k],["待译",pending],["受阻评论",m.b],["明确受阻率",ratio(m.b,m.k)],["兴趣评论",m.i],["兴趣表达率",ratio(m.i,m.k)],["受阻且有兴趣",m.both],["统计口径","受阻和兴趣均以核心评论为分母。按评论计数，不能推断独立人数。"],["说明","文化维度可以重复。缺分母显示横线。自动编码需结合原文复核。"]],[23,75]],
+    ["研究概览",[["统计项","结果"],["题目",profile.title],["补充关键词",profile.terms],["版本","浏览器版 2.1 · 规则初筛"],["样本范围","导出时所选的平台与视频，含未译和无效评论"],["总数",m.n],["机器译中",rows.filter(r=>r.zh&&r.mt).length],["外语未译（含原文初筛）",rows.filter(needsChinese).length],["核心评论",m.k],["待译",pending],["受阻评论",m.b],["明确受阻率",ratio(m.b,m.k)],["兴趣评论",m.i],["兴趣表达率",ratio(m.i,m.k)],["受阻且有兴趣",m.both],["统计口径","受阻和兴趣均以核心评论为分母。按评论计数，不能推断独立人数。"],["说明","文化维度可以重复。缺分母显示横线。自动编码需结合原文复核。"]],[23,75]],
     ["文化维度",comparison(rows,false),[22,14,14,14,14,14,14]],
     ["平台对照",comparison(rows,true),[22,14,14,14,14,14,14]],
-    ["逐条编码",detailTable(rows),[14,25,28,25,25,48,46,17,15,30,26,18,15,19,14,30]],
+    ["逐条编码",detailTable(rows),[14,25,28,25,25,48,46,17,15,30,26,18,15,19,14,30,17,20,30,46]],
     ["人工编码",CommentMethods.sheet(),[14,24,22,24,12,46,42,16,12,14,42,21,19,20,20,36,35,12,48,18,28,42]],
     ["编码手册",CommentMethods.book(),[24,85]],
     ["研究记录",[["研究方法","记录"],["当前进度",CommentMethods.description()],["方法文献","Hsieh & Shannon (2005) · doi:10.1177/1049732305276687"],["信度报告","Lombard et al. (2002) · doi:10.1111/j.1468-2958.2002.tb00826.x"]],[22,90]]

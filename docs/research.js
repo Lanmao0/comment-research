@@ -38,12 +38,30 @@ const srcKey=r=>JSON.stringify([r.platform,r.video_id?"id":r.video_url?"url":"ti
 const srcName=r=>r.platform+" · "+(r.video_title||r.video_id||r.video_url||"未命名视频");
 const ratio=(n,d)=>d?(100*n/d).toFixed(1)+"%":"—";
 const han=/[\u3400-\u9fff]/;
+// Strip links and handles for language identification only. Preserve the original evidence.
+function languageText(text){
+  return text.normalize("NFKC").replace(/https?:\/\/\S+|@[\p{L}\p{N}_.-]+/giu," ").trim();
+}
+function needsChinese(r){
+  if(r.zh)return false;
+  const s=languageText(r.text);
+  if(!/\p{L}/u.test(s))return false;
+  if(!han.test(s)||/[ぁ-ゖァ-ヺ가-힣ก-๎]/.test(s))return true;
+  const rest=s.replace(/[\u3400-\u9fff]/g," ").replace(/\b(?:ai|cg|cgi|vfx|pov|bgm|3d|ip|cn|bilibili|tiktok|youtube|shorts|ok|lol)\b/gi,"");
+  return (rest.match(/\p{L}/gu)||[]).length>=3;
+}
+function translationLabel(r){
+  if(r.zh)return r.mt?(r.mt_engine||"机器翻译"):"随附译文";
+  if(!/\p{L}/u.test(languageText(r.text)))return "无语言内容";
+  return needsChinese(r)?"原文初筛":"中文原文";
+}
 function classify(r,terms){
   const original=r.text.trim();
   const str=(r.zh||original).normalize("NFKC").trim().toLowerCase();
-  const out={...r,level:"",interest:false,bridge:"",dimensions:[],translation:r.zh?(r.mt?"浏览器翻译":"随附译文"):han.test(str)?"中文原文":"原文初筛"};
+  const out={...r,level:"",interest:false,bridge:"",dimensions:[],translation:translationLabel(r)};
   const result=(index,reason)=>Object.assign(out,{category:labels[index],reason});
   if(!/\p{L}/u.test(str.replace(/@\S+/g,""))||/^(?:催更|求更新|求更|快更新|下一集|更新|快更|蹲|来了|沙发|打卡|求下集|支持|太棒了|好看|赞|next (?:part|episode)|part ?2|more|update)(?:啊|吧|呢|呀|啦| please| pls)?[^\p{L}]*$/iu.test(str))return result(3,"表情、短回应或单独催更");
+  if(!r.zh&&needsChinese(r)&&han.test(str)){out.translation="缺少译文";return result(4,"混合文字待译");}
   if(!han.test(str)&&!terms.some(t=>str.includes(t))&&!/(?:\b(?:the|this|i|is|what|why|of|how|love|can|are|it|please|thank|wow|great|good|amazing)\b|[a-z]{2,} subtitles?)/i.test(str)){
     out.translation="缺少译文";return result(4,"缺少可判定的中英文文本");
   }
@@ -118,7 +136,7 @@ function normalizeRow(raw,base){
   const zh=get("zh","provided_zh","中文译文","中文翻译","中文文本","translation_zh");
   const manual=raw.manual&&typeof raw.manual==="object"?Object.fromEntries(Object.entries(raw.manual)
     .filter(([k,v])=>["decision","study","updated","title","coder","memo","quote","object","code","channel","interest","theme","context","negative"].includes(k)&&(typeof v==="string"||k==="negative"&&typeof v==="boolean"))):null;
-  return {text,manual,ground:Grounded.clean(raw.ground,text),comment_level:get("comment_level","level","评论层级"),collected_at:get("collected_at","采集时间UTC"),zh:zh===text?"":zh,mt:raw.mt===true,platform,video_url:ref.url||"",
+  return {text,manual,ground:Grounded.clean(raw.ground,text),comment_level:get("comment_level","level","评论层级"),collected_at:get("collected_at","采集时间UTC"),zh:zh===text?"":zh,mt:raw.mt===true||!!get("翻译引擎"),mt_engine:get("mt_engine","翻译引擎").slice(0,40),mt_lang:get("mt_lang","识别语种","识别语言","detected").slice(0,35),raw_mt:get("raw_mt","模型原始译文").slice(0,32000),mt_issue:get("mt_issue","待核验原因").slice(0,80),platform,video_url:ref.url||"",
     video_title:(get("video_title","title","视频标题","视频名称")||base.title||"").slice(0,180),
     video_id:get("video_id","视频ID","视频编号").slice(0,100),comment_id:get("comment_id","评论ID","commentId").slice(0,120)};
 }

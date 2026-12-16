@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123e38">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src http://127.0.0.1:8766 https://api.cognitive.microsofttranslator.com; object-src 'none'; form-action 'none'; base-uri 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:">
 <title>视频评论研究台 · 浏览器版</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="./style.css">
@@ -16,6 +16,8 @@
 <script src="./fieldwork.js" defer></script>
 <script src="./methods.js" defer></script>
 <script src="./app.js" defer></script>
+<script src="./detect.js" defer></script>
+<script src="./translate.js" defer></script>
 <script src="./capture.js" defer></script>
 </head>
 <body>
@@ -25,7 +27,7 @@
 </div></header>
 <main class="width">
 <noscript>请在启用 JavaScript 的浏览器中打开研究台。</noscript>
-<nav id="research-nav" aria-label="研究工作区"><a href="#collect">采集评论</a><button data-research-mode="quant">内容分析与统计</button><button data-research-mode="qual">定向质性编码</button><button type="button" data-research-mode="ground">扎根编码与 NVivo</button></nav>
+<nav id="research-nav" aria-label="研究工作区"><a href="#collect">采集评论</a><a href="#translation">多语种翻译</a><button data-research-mode="quant">内容分析与统计</button><button data-research-mode="qual">定向质性编码</button><button type="button" data-research-mode="ground">扎根编码与 NVivo</button></nav>
 <div id="notice" role="status"></div>
 <section class="heading">
   <div class="label">研究选题 <button class="text" data-open="settings">编辑选题</button></div>
@@ -41,6 +43,33 @@
     <button id="stop-capture" hidden>取消采集</button>
   </div>
   <p id="capture-progress" role="status"></p>
+  <section id="translation" aria-label="多语种翻译">
+    <div class="row wrap">
+      <label class="tr-toggle"><input type="checkbox" role="switch" id="auto-zh" checked>自动翻译成中文</label>
+      <div class="tr-controls">
+        <select id="tr-engine" aria-label="翻译方式">
+          <option value="browser">浏览器本机翻译</option>
+          <option value="nllb">电脑版离线模型 · NLLB</option>
+          <option value="azure">微软 Azure 云翻译</option>
+        </select>
+        <button type="button" id="tr-fill">补译已有评论</button>
+        <button type="button" id="tr-stop" hidden>停止翻译</button>
+      </div>
+    </div>
+    <p class="sub" id="tr-hint"></p>
+    <div id="tr-cloud" hidden>
+      <p>仅当你授权后，才会将待译评论正文发给微软 Azure，可能产生费用。正文可能包含个人信息。密钥只用于当前页面，刷新后需重填。</p>
+      <div class="formpair">
+        <label>翻译资源密钥<input id="tr-key" type="password" autocomplete="off" spellcheck="false" placeholder="Azure Translator Key" maxlength="256"></label>
+        <label>资源区域<input id="tr-region" type="text" placeholder="例如 eastasia，全球资源可留空" autocomplete="off" maxlength="40"></label>
+      </div>
+      <label><input id="tr-consent" type="checkbox">允许本页将待译正文发给微软翻译</label>
+    </div>
+    <div class="tr-feedback"><span id="tr-summary"></span><button type="button" class="text" id="tr-review" hidden>查看未译</button></div>
+    <progress id="tr-bar" max="1" value="0" hidden aria-label="翻译进度"></progress>
+    <p id="tr-status" role="status"></p>
+    <button id="tr-resume" type="button" hidden>准备语言包并继续</button>
+  </section>
   <details id="setup"><summary>首次使用 · 安装电脑采集助手</summary>
     <div class="pc-guide">
       <p><strong>Windows / macOS</strong>　用电脑 Chrome 或 Edge 打开。免注册，首次链接采集需安装一次助手。只做文本编码，可直接选择上方「导入已有数据」。</p>
@@ -85,7 +114,7 @@
   </article>
   <article class="panel" id="details">
     <div class="row"><h3>评论样本 <span id="hits"></span></h3><button id="clear" class="danger" data-open="deletion">清除数据</button></div>
-    <div class="row search"><select id="category" aria-label="筛选分类"></select><input id="search" type="search" placeholder="搜索原文或译文" aria-label="搜索原文或译文"></div>
+    <div class="row search"><select id="category" aria-label="筛选分类"></select><select id="tr-filter" aria-label="按识别语种筛选" hidden></select><input id="search" type="search" placeholder="搜索原文或译文" aria-label="搜索原文或译文"></div>
     <div id="comments"></div>
     <div class="row pager"><button id="prev">上一页</button><span id="counter"></span><button id="next">下一页</button></div>
   </article>
@@ -93,11 +122,11 @@
 </div>
 <details class="panel info">
   <summary>方法、隐私与网页版限制</summary>
-  <p>浏览器版用中英文关键词和句式做初筛。优先使用导入的中文译文，中文原文直接编码，未译英文标明按原文初筛。其他无法识别的外语单列待译。支持端侧翻译的浏览器可在添加时选择翻译语言。表情、单独催更等无效评论只做标记，便于追溯。</p>
+  <p>浏览器版用中英文关键词和句式做初筛。采集、导入后可逐条识别语种并翻译为简体中文。已有译文优先，缺译时用原文初筛，无法判断的外语单列待译。短句、方言和语码混用易误判，自动译文需核对原文。表情、单独催更等无效评论只做标记，便于追溯。</p>
   <p>同时命中文化对象和理解、释义、兴趣或适应表达的评论归为核心。补充关键词可扩大对象范围，研究题目用于标注报告。语境、讽刺和否定句可能误判，请核验原文。<a href="https://doi.org/10.1177/016344388010004006" target="_blank" rel="noopener noreferrer">文化折扣研究</a>关注作品跨文化传播时的吸引力变化。这里用明确受阻或因障碍弃看的评论占核心评论的比例描述困难，不能推算实际市场损失。兴趣按评论条数计，无法据此计算独立人数或判断观众国籍。平台分类仅标示来源。</p>
-  <p>本页不上传评论，数据保存在当前浏览器，未跨设备同步。共用设备请及时导出并清理。隐私窗口、微信内置浏览器及清理缓存可能导致记录丢失。二维码只分享应用入口。电脑采集助手会打开视频并滚动读取已加载的主评论及已展开的回复。评论 ID 缺失时按原文、层级和同文出现次序近似去重，可能漏计。样本受排序、登录、平台改版和加载范围影响，不能视为全量。网页版不含 NLLB 或语义向量，结果应分版本报告。</p>
+  <p>数据保存在当前浏览器。浏览器翻译和电脑版离线模型均在本机处理。选择 Azure 并勾选授权后，待译正文会发给微软翻译。共用设备请及时导出并清理。隐私窗口、微信内置浏览器及清理缓存可能导致记录丢失。二维码只分享应用入口。电脑采集助手会打开视频并滚动读取已加载的主评论及已展开的回复。评论 ID 缺失时按原文、层级和同文出现次序近似去重，可能漏计。样本受排序、登录、平台改版和加载范围影响，不能视为全量。网页版可连接本机的 NLLB 翻译服务，统计仍使用规则初筛。</p>
 </details>
-<footer>视频评论研究台 · 浏览器版 2.0 <span>数据保存在当前浏览器</span></footer>
+<footer>视频评论研究台 · 浏览器版 2.1 <span>数据保存在当前浏览器</span></footer>
 </main>
 <dialog id="intake" aria-labelledby="addTitle">
 <div class="row"><h3 id="addTitle">导入已有数据</h3><button data-close>取消</button></div>
@@ -114,7 +143,9 @@
 <div class="formpair">
 <label>平台<select id="network"></select></label><label>视频标题（可选）<input maxlength="120" id="title" placeholder="如《持械入宋》第 1 集"></label>
 </div>
-<label>外语评论的处理方式<select id="translate"><option value="">用随表译文，缺译时按原文初筛</option></select></label>
+<label>本次导入<select id="translate">
+  <option value="setting">沿用自动翻译设置</option><option value="off">仅保留原文与已有译文</option>
+</select></label>
 <p id="translateNote" class="sub"></p>
 <p class="message" role="status"></p>
 <button id="analyze" class="primary full" type="submit">添加并分析</button>

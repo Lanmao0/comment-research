@@ -45,6 +45,7 @@
     write({rows:[...db.rows,...batch],demo:false});
     reset();$("platform").value=base.platform;render();$("source").value=key;render();
     field.value="";
+    window.CommentTranslate?.added(batch);
     tell(data.reason+"。"+base.platform+" 读取 "+data.rows.length+" 条，新增 "+batch.length+" 条，重复 "+(data.rows.length-batch.length)+" 条。已按该视频更新图表。");
   }
   document.addEventListener("research-capture",e=>{
