@@ -68,10 +68,10 @@ function render(){
     scope:[$("platform").selectedOptions[0].text,$("source").selectedOptions[0].text].join(" · "),
     saveGround:changes=>{
       const live=new Set(db.rows),updates=new Map();
-      for(const [item,ground,translation] of changes){
+      for(const [item,ground,translation,review] of changes){
         const row=item._raw;
         if(!live.has(row))throw Error("原评论已变更，请刷新。");
-        updates.set(row,{ground,zh:row.zh||translation||""});
+        updates.set(row,{ground,zh:row.zh||translation||"",...review});
       }
       patchRows(updates);render();
     },

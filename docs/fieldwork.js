@@ -10,7 +10,7 @@ function fieldwork(root){
     <p id="g-stats"></p><p id="g-alert" role="status"></p>
     <details><summary>如何解释编码，怎样导入 NVivo？</summary>
       <p>以单条评论为语境，用连续原句标记行动或判断。一条可有多处开放码。先比较相似与不同的片段，修订主轴范畴，再提出核心范畴、解释条件与反例。对新材料进行理论抽样，记录哪一轮改变了解释。</p>
-      <p>新评论使用句式初筛，未命中时按本范围已研读片段的连续双字重合度提示相似编码。它不能独立理解反讽或证明因果。载入研读编码时按来源、编号和原文匹配已有记录，保留已有修订。网页版新增样本可从顶部「导入已有数据」导入研读 JSON。</p>
+      <p>新评论使用句式初筛，未命中时按本范围已研读片段的连续双字重合度提示相似编码。它不能独立理解反讽或证明因果。载入研读编码时按来源、编号和原文匹配已有记录，保留已有修订。网页版可载入带旧版记录的复核包，全部匹配且确认后才会更新 AI 编码和机译。网页版新增样本可从顶部「导入已有数据」导入研读 JSON。</p>
       <p>NVivo 15 用「文件 → 打开项目」转换 QDPX，可保留原文、节点和编码位置。QDC 只含树状代码本。导出按上方平台与视频范围，包含暂排和待判材料，列表筛选只用于浏览。请对照 CSV 检查表情、换行附近的引文。文件含原文和来源，请妥善保管。</p>
       <p>方法参考　<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6318722/" target="_blank" rel="noreferrer">持续比较与理论抽样</a>　<a href="https://community.lumivero.com/s/article/NV15Mac-Content-projects-teamwork-refi-qda-standard?language=en_US" target="_blank" rel="noreferrer">NVivo 导入说明</a></p>
     </details>
@@ -182,18 +182,46 @@ function fieldwork(root){
     try{
       if(f.size>25000000)throw Error("编码文件过大，请分批载入。");
       const data=JSON.parse(await f.text());
-      if(data.format!=="ground-v1"||!Array.isArray(data.rows))throw Error("请选择研究台导出的研读编码 JSON。");
+      const revision=data.format==="ground-review-v1"&&!params.desktop&&!params.demo;
+      if((!revision&&data.format!=="ground-v1")||!Array.isArray(data.rows))throw Error("请选择研究台导出的研读编码 JSON。");
       const match=r=>JSON.stringify([r.platform,r.video_id||r.video_url||r.video_title,r.comment_id||(params.desktop?r.row_id:"")||"",r.text]);
       const map=new Map(),freq=new Map();
       for(const r of data.rows){const k=match(r);map.set(k,map.has(k)?null:r);}
       for(const r of params.rows){const k=match(r);freq.set(k,(freq.get(k)||0)+1);}
       const changes=[];
       for(const r of params.rows){
-        const k=match(r),hit=map.get(k);if(!hit||freq.get(k)!==1||getGround(r))continue;
+        const k=match(r),hit=map.get(k);if(!hit||freq.get(k)!==1)continue;
+        if(revision){
+          // Only explicit review packages may revise an AI pass. Check a snapshot
+          // of the target first so notes, other versions and manual edits survive.
+          const raw=r._raw,old=hit.previous,g=G.clean(hit.ground,r.text);
+          if(!raw||!old||!g||g.origin!=="AI 逐条研读"||!r.comment_id||
+             (raw.ground&&raw.ground.origin!=="AI 逐条研读")||
+             JSON.stringify(raw.ground||null)!==JSON.stringify(old.ground||null)||
+             (raw.zh||"")!==(old.zh||"")||!!raw.mt!==!!old.mt||
+             (raw.zh&&!raw.mt&&raw.zh!==hit.zh))continue;
+          const tr={};
+          if(hit.zh&&typeof hit.zh==="string"&&hit.zh.length<=32000&&/[一-鿿]/.test(hit.zh)){
+            tr.zh=hit.zh;
+            tr.mt_lang=String(hit.mt_lang||"").slice(0,35);tr.mt_issue="";
+            if(!raw.zh||raw.mt){
+              tr.mt=true;tr.mt_engine=String(hit.mt_engine||"AI 语境校译").slice(0,40);
+              tr.raw_mt=raw.raw_mt||raw.zh||String(hit.raw_mt||"").slice(0,32000);
+            }
+          }
+          changes.push([r,g,"",tr]);continue;
+        }
+        if(getGround(r))continue;
         const g=G.clean(hit.ground,r.text);
         if(g)changes.push([r,g,typeof hit.zh==="string"?hit.zh.slice(0,32000):""]);
       }
       const memo=typeof data.memo==="string"?data.memo.slice(0,6000):"";
+      if(revision){
+        if(!changes.length||changes.length!==data.rows.length){say("复核包与当前样本或编码版本不符。请确认范围，未更改数据。");return;}
+        const added=changes.filter(([r,,,tr])=>!r.zh&&tr.zh).length;
+        const revised=changes.filter(([r,,,tr])=>r.zh&&tr.zh&&tr.zh!==r.zh).length;
+        if(!window.confirm("将更新 "+changes.length+" 条研读编码，新增 "+added+" 条中文译注，校订 "+revised+" 条机译。请确认已备份。原文、人工判断和研究者修订会保留。"))return;
+      }
       if(changes.length){reset();store(changes);}
       if(memo&&changes.length===params.rows.length&&!dirty&&!by("memo").value){by("memo").value=memo;localStorage.setItem(scopeKey,memo);}
       say("载入 "+changes.length+" 条编码。未匹配、重复或已有编码的记录均保留原状。");
