@@ -52,6 +52,12 @@ window.CommentMethods=(()=>{
   root.querySelector(".m-tabs").append(btn);
   const space=make("section","");space.id="m-groundwork";space.hidden=true;root.append(space);
   const field=fieldwork(space);
+  const textTab=make("button","");textTab.type="button";textTab.id="m-text";
+  textTab.innerHTML='<b>方法四　文本分析</b><span>哪些词经常一起出现？不同视频有何差异？</span><small>词频 · 共现 · 语境检索</small>';
+  root.querySelector(".m-tabs").append(textTab);
+  const textPanel=make("section","");textPanel.id="m-textwork";textPanel.hidden=true;root.append(textPanel);
+  const corpus=textWorkspace(textPanel);
+  textTab.onclick=()=>choose("text");textTab.setAttribute("aria-pressed","false");
   for(const [name,rule] of book)get("book").append(make("strong",name),make("span",rule));
   for(const [id,values] of [["decision",decisions],["code",book.map(a=>a[0])],["channel",channels],["interest",interests]]){
     get(id).replaceChildren(new Option("请选择",""),...values.map(v=>new Option(v,v)));
@@ -78,7 +84,7 @@ window.CommentMethods=(()=>{
     }
     const now=JSON.stringify([demo,scope,setting]);
     if(now!==previous){get("filter").value="";get("find").value="";get("topic").value="";viewPage=0;}
-    previous=now;field.update(params);refresh();
+    previous=now;field.update(params);corpus.update(params);refresh();
   }
   function refresh(){
     const tagged=rows.filter(note),kept=rows.filter(accepted),n=rows.length,k=rows.filter(core).length;
@@ -89,11 +95,11 @@ window.CommentMethods=(()=>{
     const prefix=demo?"【虚构演示，不用于论文】":"";
     get("scan").textContent="所选 "+n+" 条　统计核心 "+k+" 条";
     get("count").textContent="已判读 "+tagged.length+" / "+n+" 条　纳入 "+kept.length+" 条";
-    get("status").textContent=prefix+(mode==="ground"?"评论文本试编码 · 自动建议与研究者修订分列，需持续比较和补样。":mode==="qual"?"原句 → 解读类目 → 子主题 → 比较反例。人工记录独立保存，不改动自动统计。":"下方图表用于描述统计，分类由机器辅助初筛。单条评论或回复为统计单位。点「方法二」可回看原文并独立编码。");
+    get("status").textContent=prefix+(mode==="text"?"直接分析所选评论，保留全部记录。点击图表可回看原文。词组命中仅说明用词，不能直接判定解读立场。":mode==="ground"?"评论文本试编码 · 自动建议与研究者修订分列，需持续比较和补样。":mode==="qual"?"原句 → 解读类目 → 子主题 → 比较反例。人工记录独立保存，不改动自动统计。":"下方图表用于描述统计，分类由机器辅助初筛。单条评论或回复为统计单位。点「方法二」可回看原文并独立编码。");
     get("summary").textContent="人工纳入 "+kept.length+" 条，排除 "+excluded+" 条，待定 "+pending+" 条。共 "+topics.length+" 个子主题，标记反例 "+negative+" 条。";
     get("store").textContent=demo?"演示仅供练习，刷新后重置。":(desktop?"人工编码保存在当前浏览器，请单独下载 CSV 留存。原始数据库备份和自动统计 Excel 不包含这些笔记。":"人工编码保存在当前浏览器，随 Excel 和 JSON 一起导出。")+" 可按子主题查找相同和相反的解释。";
     const summary=prefix+"研究题目为《"+title+"》。当前范围为"+scope+"，共 "+n+" 条评论或回复，涉及 "+distinct(rows.map(r=>r.platform)).length+" 个平台。"+(desktop?"本机模型与规则辅助筛选，统计核心还受原始台账复核结果约束。":"浏览器使用关键词和句式辅助筛选。")+"统计核心 "+k+" 条。"+
-      (tagged.length?"定向质性内容分析已记录 "+tagged.length+" 条人工判读。"+get("summary").textContent:"方法二尚未进行人工判读。方法三的试编码单独导出。")+
+      (tagged.length?"定向质性内容分析已记录 "+tagged.length+" 条人工判读。"+get("summary").textContent:"方法二尚未进行人工判读。方法三的试编码单独导出。方法四直接统计所选评论中的词语，统计范围、检索条件和逐条明细可在文本分析中导出。")+
       "评论条数不代表独立人数。正式写作需另核对剧目与版本、采样日期和规则、译文质量及编码员复核情况。";
     get("description").textContent=summary;get("copy").textContent="复制研究记录";
     get("export").disabled=!n||demo;
@@ -228,8 +234,11 @@ window.CommentMethods=(()=>{
       document.querySelector("[data-research-mode=ground]").classList.toggle("active",value==="ground");
       document.getElementById("show-study").classList.toggle("active",value==="quant");
     }
+    const batch=document.getElementById("batch608");if(batch)batch.style.display=value==="ground"?"flex":"none";
+    document.querySelector("[data-research-mode=text]")?.classList.toggle("active",value==="text");
+    textPanel.hidden=value!=="text";if(!textPanel.hidden)corpus.render();
     mode=value;space.hidden=value!=="ground";if(!space.hidden)field.render();get("work").hidden=value!=="qual";
-    for(const id of ["quant","qual","ground"])get(id).setAttribute("aria-pressed",id===value);
+    for(const id of ["quant","qual","ground","text"])get(id).setAttribute("aria-pressed",id===value);
     document.getElementById("automatic-results").hidden=value!=="quant";refresh();
   }
   btn.onclick=()=>choose("ground");btn.setAttribute("aria-pressed","false");
@@ -257,8 +266,8 @@ window.CommentMethods=(()=>{
     choose(button.dataset.researchMode);
     root.scrollIntoView({block:"start"});
   });
-  if(["#coding","#grounded"].includes(location.hash)){
-    choose(location.hash==="#coding"?"qual":"ground");
+  if(["#coding","#grounded","#text"].includes(location.hash)){
+    choose(location.hash==="#text"?"text":location.hash==="#coding"?"qual":"ground");
     window.addEventListener("load",()=>root.scrollIntoView({block:"start"}),{once:true});
   }
   return {update,sheet,book:()=>[["初始类目","判定规则"],...book],description:()=>get("description").textContent};

@@ -250,7 +250,19 @@ $("confirm").onclick=()=>{
   if(!key||db.demo)return;
   try{
     const rows=db.rows.filter(r=>srcKey(r)!==key),n=db.rows.length-rows.length;
-    write({rows});$("deletion").close();reset();if(local)warn("已清除 "+n+" 条评论，统计已更新。");window.scrollTo(0,0);
+    write({rows});
+    if(local){
+      const cache="research.semantic.labels.v1";
+      try{
+        const pack=JSON.parse(localStorage.getItem(cache)||"null");
+        if(pack){
+          const keep=new Set(rows.map(r=>JSON.stringify([r.platform,r.video_id,r.comment_id,r.text])));
+          pack.items=pack.items.filter(it=>keep.has(JSON.stringify([it.platform,it.video,it.cid,it.text])));
+          if(pack.items.length)localStorage.setItem(cache,JSON.stringify(pack));else localStorage.removeItem(cache);
+        }
+      }catch{localStorage.removeItem(cache);}
+    }
+    $("deletion").close();reset();if(local)warn("已清除 "+n+" 条评论，统计已更新。");window.scrollTo(0,0);
   }catch(e){message("deletion",e.message);}
 };
 $("json").onclick=$("saveFirst").onclick=()=>saveFile(JSON.stringify({format:"comment-research-web-1",rows:db.rows}),"application/json","评论备份.json");
