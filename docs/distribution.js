@@ -66,7 +66,7 @@
   });
   const n=all.filter(x=>x.reviewed).length;
   $("video").replaceChildren(new Option("全部视频 · "+model.bySource.length+" 个来源",""),...model.bySource.map(s=>new Option(s.docs.length+" 条 · "+s.name,s.key)));
-  message(!db.length?"当前浏览器没有真实评论。请回到采集平台，在采集所用的浏览器中打开本页。":"全库 "+all.length+" 条　·　已载入逐条语义分组 "+n+" 条　·　自动建议 "+(all.length-n)+" 条。"+(n<all.length?" 可载入本地分组文件。自动建议未经逐条复核。":" 原文和编码未改动。"));
+  message(!db.length?"当前浏览器没有真实评论。请回到采集平台，在采集所用的浏览器中打开本页。":"全库 "+all.length+" 条　·　已载入逐条语义分组 "+n+" 条　·　自动建议 "+(all.length-n)+" 条。"+(n<all.length?" 可载入本地分组文件。自动建议未经逐条复核。":" 原词表外的 "+all.filter(d=>!d.hit).length+" 条也已纳入，原文和编码未改动。"));
   $("rule").textContent=T.rule+" "+T.limits;
   reset();
  }
@@ -94,7 +94,7 @@
   set=all.filter(d=>(!v||d.source===v)&&(!scope||(scope==="miss"?!d.hit:scope==="hit"?d.hit:d.r.comment_level==="回复")));
   const n=set.length,focus=set.filter(d=>d.meta.focus),extra=focus.filter(d=>!d.hit),miss=set.filter(d=>!d.hit);
   $("download").disabled=!all.length;
-  $("stats").replaceChildren(...[["当前评论",n],["原词表未命中",miss.length],["有多个含义",set.filter(d=>d.meta.sub.length>1).length],["文化释义线索",focus.length]].map(([name,k])=>{const a=node("div");a.append(node("span",name),node("b",k));return a}));
+  $("stats").replaceChildren(...[["当前评论",n],["已逐条归类",set.filter(d=>d.reviewed).length],["有多个含义",set.filter(d=>d.meta.sub.length>1).length],["文化释义线索",focus.length]].map(([name,k])=>{const a=node("div");a.append(node("span",name),node("b",k));return a}));
   const kind=$("kind").value;summary=aggregate(set,kind);lenses=aggregate(set,"focus");
   $("hints").textContent=summary.length+" 组。"+(kind==="main"?"每条只计一次，合计 "+n+" 条。":"一条可在不同组各计一次。")+"点击任一组查看相似表达。";
   plot("bars",summary);plot("focus",lenses);
