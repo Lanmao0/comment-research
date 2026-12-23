@@ -41,6 +41,7 @@ const TextStudy=(()=>{
     return false;
   }
   const flags=/〔片段〕|要旨|待核|所指不明|末词不明|译读|仅供参考/;
+  const sticker=/\[(?:666|一起加油|不失礼貌的微笑|不是吧|九转大肠|偷笑|发|发呆|发怒|呆无辜|呲牙|咖啡|大笑|奋斗|奸笑|尬笑|尴尬流汗|干饭人|平安果|强|强壮|得意|微笑|快哭了|思考|恐惧|感谢|憨笑|我想静静|戳手手|扎心|抠鼻|抱拳|拜拜|拳头|捂脸|握爪|摊手|撒花|无语流汗|杀马特|柴犬|比心|泣不成声|泪奔|流泪|灵机一动|爱心|玫瑰|看|福|笑哭|给力|绝望的凝视|耶|舔屏|裂开|调皮|赞|送心|酷拽|钱|黄脸干杯|黄脸祈祷|鼓掌)\]/gu;
   function prepare(rows,mode){
     return rows.map((row,i)=>{
       const r=row._raw??row,original=String(r.text??""),zh=String(r.zh??"").trim();
@@ -49,7 +50,8 @@ const TextStudy=(()=>{
       const analysis=use?zh.replace(/〔[^〕]*〕|（[^（）]*(?:待核|所指不明|要旨|译读)[^（）]*）/gu," "):original;
       const source=JSON.stringify([r.platform,r.video_id||r.video_url||r.source_ref||r.video_title||""]);
       const id=r.ground?.label||r.row_id||r.comment_id||("R"+(i+1));
-      return {r,id,source,original,zh,has,caution,use,s:norm(analysis).replace(/https?:\/\/\S+|@[\p{L}\p{M}\p{N}_.-]+/gu," ")};
+      const dy=r.platform==="抖音",stickers=dy?original.match(sticker)||[]:[];
+      return {r,id,source,original,zh,has,caution,use,stickers,s:norm(dy?analysis.replace(sticker," ").replaceAll("[精选]"," "):analysis).replace(/https?:\/\/\S+|@[\p{L}\p{M}\p{N}_.-]+/gu," ")};
     });
   }
   function indexTerms(docs,field){
@@ -64,7 +66,7 @@ const TextStudy=(()=>{
     const glyph=new Intl.Segmenter("zh",{granularity:"grapheme"});
     const seg=new Intl.Segmenter("zh",{granularity:"word"}),freq=new Map(),skip=new Set(split(stops));
     for(const d of docs){
-      d.tokens=[];d.allWords=[];d.emoji=[];
+      d.tokens=[];d.allWords=[];d.emoji=[...d.stickers];
       for(const {segment} of glyph.segment(d.original)){
         if(/\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(segment))d.emoji.push(segment);
       }
@@ -101,7 +103,7 @@ const TextStudy=(()=>{
     return {docs,bySource,groups,pairs,freq,unfiltered:indexTerms(docs,"allWords"),icons:indexTerms(docs,"emoji"),mode,dict,stops};
   }
   const modes={clean:"优先中文，标注存疑时用原文",all:"优先中文，含片段和要旨",raw:"仅用原文"};
-  const rule="每条评论计一次，同文不同记录保留。每次仅使用一个文本版本，缺译文时回到原文。统计副本统一全半角、英文大小写和部分繁简字，去除网址、@账号及译文里的标注。浏览器 Intl.Segmenter（zh）先对每条文本分词。全词表保留单字、数字和停用词。主题词表从中移除单字符、无字母词和停用词。另按原文统计表情符号。词组独立按连续字串检索，英文限定字母数字边界。分母为所选范围内全部评论，含无命中记录。多组可以重叠。同一条内两组都出现记一次共现，Jaccard 系数为交集条数除以并集条数。";
+  const rule="每条评论计一次，同文不同记录保留。每次仅使用一个文本版本，缺译文时回到原文。统计副本统一全半角、英文大小写和部分繁简字，去除网址、@账号及译文里的标注。浏览器 Intl.Segmenter（zh）先对每条文本分词。全词表保留单字、数字和停用词。主题词表从中移除单字符、无字母词和停用词。抖音已知方括号表情从词频移入表情统计，去除[精选]标识。另按原文统计表情符号。词组独立按连续字串检索，英文限定字母数字边界。分母为所选范围内全部评论，含无命中记录。多组可以重叠。同一条内两组都出现记一次共现，Jaccard 系数为交集条数除以并集条数。";
   const limits="译文可能改变用词。中文词组对外文原文覆盖有限，原文模式宜补入相应外文词。命中包含否定、引用与反问。词组不能直接代表理解程度、受众国籍或共同体形成。分组差异可能与视频内容、评论语言和译本有关。";
   const status=d=>d.use?(d.caution?"译文·存疑":"译文"):(d.caution?"原文·另有存疑译文":"原文");
   const hits=(d,groups)=>d.hits.flatMap((h,i)=>h.length?[groups[i].name+"["+h.join("、")+"]"]:[]).join(" / ");

@@ -28,3 +28,8 @@ const files=T.exportFiles(r,"demo",r.docs,"all");
 assert(files["05-逐条核对.csv"].includes("'=2+2"));
 assert.equal(JSON.stringify(fixtures),ref);
 console.log("PASS: original data, dictionary, alternate text, repeated words, source groups, pair counts and export");
+const dy=T.analyze([{platform:"抖音",text:"[玫瑰][玫瑰]历史[精选]"}, {platform:"抖音",text:"[鼓掌]"}, {platform:"抖音",text:"[历史]"}]);
+assert.deepEqual(dy.freq.map(f=>[f.word,f.tf]),[["历史",2]]);
+assert.equal(dy.icons.find(f=>f.word==="[玫瑰]").tf,2);
+assert.equal(dy.docs[1].tokens.length,0);
+assert.equal(dy.docs[0].original,"[玫瑰][玫瑰]历史[精选]");
